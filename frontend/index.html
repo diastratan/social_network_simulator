@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Awareness vs Adoption Simulator</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h1>Social Network Simulator</h1>
+            <p class="subtitle">Knowing isn't the same as adopting</p>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <label for="num-nodes">Number of Nodes: <span id="val-num-nodes">50</span></label>
+                    <input type="range" id="num-nodes" min="10" max="200" value="50">
+                </div>
+
+                <div class="control-group">
+                    <label>Neighbors Range</label>
+                    <div class="range-inputs">
+                        <input type="number" id="min-neighbors" value="2" min="1" max="10">
+                        <span>to</span>
+                        <input type="number" id="max-neighbors" value="5" min="1" max="20">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="initial-seeds">Initial Seeds (Adopted): <span id="val-initial-seeds">1</span></label>
+                    <input type="range" id="initial-seeds" min="1" max="20" value="1">
+                </div>
+
+                <div class="control-group">
+                    <label for="awareness-threshold">Awareness Threshold: <span id="val-awareness-threshold">0</span></label>
+                    <p class="help-text">Neighbors needed to become Aware (0 = Global Broadcast)</p>
+                    <input type="range" id="awareness-threshold" min="0" max="10" value="0">
+                </div>
+
+                <div class="control-group">
+                    <label for="adoption-threshold">Adoption Threshold: <span id="val-adoption-threshold">2</span></label>
+                    <p class="help-text">Neighbors needed to Adopt</p>
+                    <input type="range" id="adoption-threshold" min="1" max="10" value="2">
+                </div>
+
+                <div class="buttons">
+                    <button id="btn-init" class="primary">Initialize / Reset</button>
+                    <button id="btn-step">Step</button>
+                    <button id="btn-play">Auto Play</button>
+                </div>
+            </div>
+
+            <div class="stats">
+                <h3>Statistics</h3>
+                <div class="stat-item">
+                    <span class="dot unaware"></span> Unaware: <span id="stat-unaware">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="dot aware"></span> Aware: <span id="stat-aware">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="dot adopted"></span> Adopted: <span id="stat-adopted">0</span>
+                </div>
+                <div class="stat-item">
+                    Step: <span id="stat-step">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="main-view">
+            <div id="network"></div>
+            <div class="legend">
+                <div class="legend-item"><span class="dot unaware"></span> Unaware</div>
+                <div class="legend-item"><span class="dot aware"></span> Aware</div>
+                <div class="legend-item"><span class="dot adopted"></span> Adopted</div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

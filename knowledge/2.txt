@@ -1,0 +1,826 @@
+A logic for diffusion in social networks
+ZoéChristoffa,∗, Jens UlrikHansenb,∗
+aInstitute for Logic, Language and Computation, University of Amsterdam, Amsterdam, Netherlands
+bDepartment of Philosophy, Lund University, Sweden
+a r t i c l e i n f o
+a b s t r a c t
+Article history:
+Received 19 May 2014
+Accepted 5 September 2014
+Available online 27 November 2014
+Keywords:
+Modal logic
+Hybrid logic
+Social networksanalysis
+Diffusion in social networks
+This paper introduces a general logical framework for reasoning about diffusion processes within social networks. The new “Logic for Diffusion in Social Networks” is a dynamic extension of standard hybrid logic, allowing to model complex phenomena involving several properties of agents. We provide a complete axiomatization and a terminating and complete tableau system for this logic and show how to apply the framework to diffusion phenomena documented in social networks analysis.
+©2014 Elsevier B.V. Allrightsreserved.
+1. Introduction
+Social networks are groups of agents structured by some social relationship/links such as family ties, being colleagues, or “following” on social media sites – in other words directed or undirected graphs. In the last decade, the study of social networks, and networks in general, has seen a rapid increase (classical textbooks include [33,26,18]). A variety of aspects of networks have been studied: how they emerge, how they change, what their structural properties are, what social roles they play, etc. This paper focuses on dynamic processes occurring within social networks, such as diffusion of information, viruses, trends, opinions, or behaviors, for instance. What typically characterizes such processes is that their dynamics are local: whether an agent adopts a behavior/opinion/disease/product/trend depends on whether the agents linked to him within the social network have adopted it already. Since social networks are graphs and since the dynamics depend on localproperties, it seems natural to develop a dynamic modallogic to reason about such phenomena in social networks. This is exactly what this paper does.
+1.1. Diffusion phenomena
+To clarify the type of processes our framework is designed for, let us start by considering an example: the diffusion of a disease within a population. Assume that each agent of the population is in either of
+*Corresponding authors.
+E-mail addresses:zoe.christoff@gmail.com(Z.Christoff), jensuhansen@gmail.com(J.U.Hansen).
+http://dx.doi.org/10.1016/j.jal.2014.11.011
+1570-8683/©2014 Elsevier B.V. Allrightsreserved.
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 49
+two states: infectedwith the disease or susceptibleto it. This type of models is commonly called “the SI Model” in the social networks literature [33]. Moreover, assume that the disease can only be contracted by being physically in contact with an infected agent. Consider the network consisting of agents in a given population, where two agents are linked if they are in contact with each other. (If an agent ais linked to an agent b, we will also call ba “neighbor” of aor a “friend” ofa.)
+Consider now how such an infection spreads through a (finite) population. This depends on how conta-gious the disease is. Assume that each agent linked to an infected agent in the network will get infected too at the next moment. This means that if some agent iis infected to start with, all agents directly linked to him will be infected at the next moment, and then all agents linked to the agents linked to him, and so on. Finally, according to this rule of contagion, all agents in (the connected component of) the population will contract the disease after some time. However, note that the social network structure constrains how fast such a disease spreads and what measures would be needed to contain it – the shortest network-path from an agent ato the initially infected agent idetermines how long it takes before agent awill get infected. In this example, the dynamics is essentially captured by the following local diffusion rule: If any of your neighbors is infected, become infected yourself at the next moment.
+The long term dynamics of such contagion phenomena can also be investigated. Assuming that once an agent gets infected she will stay infected forever, each finite connected component of the network will reach a stablestate where everybody is infected. However, one could very well imagine a different diffusion rule: after being infected, an agent immediately recovers and becomes susceptible again at the next moment. According to this new dynamic rule, agents might keep alternating forever between being infected and being susceptible and the network might never reach a stable state.
+This simple “SI” example can be enriched in several ways. First, the health status of an agent could take more than two values. In the so-called “SIR Model” (susceptible, infected, recovered, see for instance [33]), agents can become “recovered” after being infected, which might mean that they have become immune to the disease or that they will move back to being susceptible.
+In the above, only the current health status of the agents matters to determine their future health status. A second way to enrich such diffusion models is to take into account other features of agents which might interfere with the diffusion of the infection. For instance, imagine a genetic type such that agents of this type are immune to the disease or stay infected for longer. In this case, the epidemic behavior reveal more complexity, and the diffusion rule needs to combine several properties of agents to take into account all factors.
+Two aspects of the above examples will be particularly relevant to this paper. First, agents have certain propertiessuch as health status, genetic type, age, gender, hair color, etc. For each agent all these properties are instantiated by particular features(or values), such as infected, is of the immune genetic type, 34 years old, female, redhead, etc. The features of some of these properties are spreading within the network (in our simple examples, only the health status features are). For each property the associated possible features will come from some fixed set of values, such as: the three possible health states, numbers 1 to 130, male or female, a set of possible hair colors, etc. This assignment of one value to each property will be captured by a particular kind of atomic propositions in the logic developed in the next section.
+The second thing to remark is that the dynamics are defined in a purely localway. In the above, an agent changes her health status from being susceptible to being infected if at least one of her neighbors is infected. Other kinds of local dynamics could be considered: for instance, dying your hair red if all of your friends have red hair or if at least one of your friends has a friend who has red hair. This type of local conditions is ideally described by formulas of a modal language. Thus, using an extension of basic modal logic will provide a natural way of defining a large variety of dynamic processes on social networks.
+50 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+1.2. Contributions of the paper
+Traditionally, network science and logic have co-existed as separated fields. The type of contagion just mentioned, as well as numerous other diffusion phenomena, have been widely studied in the network science literature (again see for instance [33,26,18]). In parallel, the dynamics of interacting agents have also been thoroughly addressed within the field of logic [45,6,46]. However, only a fraction of this line of work in logic has taken the social network structure into account.1Nevertheless, the idea of introducing notions from network science into logic is progressively emerging in very recent work [44,49,41,43,29,16,15,24]. This paper attempts to continue building the bridge between logic and network analysis.
+The first novelty of the paper is the way preexisting modal logics are extended with a dynamic part allowing to model complex locally governed dynamic phenomena within social network structures. In this respect, we build on some of our earlier work: the idea of equipping agents with different properties with different values was developed in [16], where an early version of the framework introduced here was used to model specifically the phenomenon of pluralistic ignorance (see Section5.1). The idea of using modal formulas to define dynamics was also introduced in [16]as a way of generalizing the simple belief dynamics of [29].2
+Secondly, unlike the more philosophical case study provided by [16], this paper contains a general and technical presentation of the logic. It provides a complete axiomatization as well as a sound, complete and terminating tableau system for the new Logic for Diffusion in Social Networks. Our logic extends standard hybrid logic [2], which offers relevant additional expressive powers compared to basic modal logic: by naming agents in the network, additional structural properties of frames can be captured, as already noted by [8,9,44]. The axiomatization of our underlying static logic is very similar to the axiomatizations of [11,2]and the additional axiomatization of our full dynamic logic borrows the reduction technique from [6,46]. The tableau system for the static logic is adapted from [13], while the tableau system for our dynamic logic is inspired by the technique of [23]. Our proofs of termination and completeness of the tableau system for our full dynamic logic rely heavily on the corresponding proofs for the static logic, as provided by [13].
+Thirdly, the paper exemplifies how the new general framework applies to particular social phe-nomena which have been well documented within the literature, such as the diffusion of micro-loans in villages, and gives a general overview of existing work combining network structures and logic.
+The paper is structured as follows: Section2defines the Logic for Diffusion in Social Networks. The static part of the logic is introduced first and dynamic transformationsare then added to it to obtain the full Logic for Diffusion in Social Networks. Section3provides a complete axiomatization of the logic, while Section4provides a complete and terminating tableau system for it. Section5exemplifies how the logic allows reasoning about real-life network behaviors. Finally, Section6discusses related work, possible extensions of the framework, and future research.
+2. Logic for diffusion in social networks
+In this section, we introduce a hybrid logical framework to reason about the change of distribution of features among agents within social networks. We start with the static part of the logic, which we call Logic for Social Networks, to model the situation of agents in the network at a given moment. We then move on to the full dynamic Logic for Diffusion in Social Networksto represent the evolution of such situations.
+1See Section6for exceptions.
+2The way of defining the dynamics is also partly inspired by the events modalities of Dynamic Epistemic Logic [6,46].
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 51
+2.1. Logic for social networks
+As in [44], our framework includes standard tools from hybrid logic [2]to be able to talk about the network structure. Hence, following [44], our formulas will have an indexical reading. The main novelty in our static logic is the format of the atomic propositions used to talk about properties of the agents. Recall that we view agents as having certain features that are instantiations of some fixed properties under consideration. Instead of a set of standard propositional variables, we use equational statements to talk about features of agents. We assume that each agent has ndifferent relevant properties, to each of which is assigned one value from a finite set. To avoid any later confusion, let us first remind our reader of the vocabulary we will be using: we use the term “property” to refer to for instance age, gender, health status, etc., and the term “feature” to refer to the value assigned to such a property, for instance 34 years old, infected, redhead, etc. In this sense, a property is a “feature variable” and a feature is a value taken by this variable.
+More formally, we fix a finite set of feature variables{V1, V2, ..., Vn}representing ndifferent properties of agents, where each variable Vlis associated with a given finite value setRl. The atomic propositions (or feature propositions) of our language will then be defined in the following way:
+Definition 1 (Feature propositions). A feature propositionis of the form
+Vl = r,
+for some l∈{1, ..., n}and some r∈Rl. The set of all feature propositions (for fixed sets of variables and values) will be denoted FP.
+The intuition is that the proposition Vl=ris true of an agent if and only if the agent possesses feature rof property Vl. For instance, assuming that we have two properties Vgfor gender and Vhfor health status, we could write Vg=fto express that an agent is female and Vh=ito express that an agent is infected.3
+In addition to the finite set of feature propositions (FP), we will assume a countable infinite set of nominals (NOM) used as names for agents in networks, just as nominals are used to refer to possible states in traditional hybrid logic [2]. We can now give the syntax for the static social networks language:
+Definition 2 (Syntax for social networks language LSN). The syntax of the social networks language, denoted LSN, is given by:
+ϕ ::= Vl = r | i | ¬ϕ | ϕ ∧ ϕ | Fϕ | Uϕ | @iϕ,
+where Vl=r∈FPand i ∈NOM.
+We will use the standard abbreviations for ∨, →, and ↔and denote the dual operator of Fby Fand the dual of Uby U. Moreover, we define ni=1ϕi:=ϕ∈{ϕ1,....,ϕn}ϕ :=(...((ϕ1∧ϕ2) ∧ϕ3) ∧...) ∧ϕnand ϕ∈{ϕ1,....,ϕ2}:=(...((ϕ1∨ϕ2) ∨ϕ3) ∨...) ∨ϕn. The intuitive meaning of a formula Fϕis that “ϕis true of all my network-neighbors” (or “friends”, to stick to the terminology of [29]and the intuitive meaning of a formula @iϕis that “ϕis true of the agent named i” – note the indexical reading of formulas here! The U-operator is the global modality quantifying over all agents in the network and Uϕis read as “ϕis true of all agents in the network”.
+3Note that feature propositions can be viewed as a generalization of classical propositional variables. Given a classical propo-sitional variable Pone can add a variable VPand let RP={1, 0}. Then VP=1will represent that Pis true and VP=0will represent that Pis false (i.e. ¬P).
+52 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+As previously mentioned, we have assumed that a fixed set of feature propositions FPis given. This assumption will be made throughout the rest of the paper unless otherwise specified. Whenever we need to be explicit about the set of feature propositions to which our language is relative, we will use the notation LSN(FP).
+Before defining the semantics, let us first introduce the notion of assignment and define our models. Intuitively, an assignment will assign specific values to the set of variables, hence determining the features of a given agent:
+Definition 3 (Assignment/full assignment). An assignment(or partial assignment) is a partial function sfrom {1, ..., n}to nl=1Rlsuch that s(l) ∈Rlfor all 1 ≤l≤nwhere sis defined. The set of all assignments is denoted by V. For a given assignment s, the domainof sis denoted by dom(s). A full assignmentis an assignment ssuch that dom(s) ={1, ..., n}. The set of all full assignments is denoted Vfull.
+The idea is that an assignment sassigns a feature s(l) ∈Rlto the feature variable Vl, for each l∈dom(s). Thus, a fullassignment sassigns a feature s(l)to everyfeature variable Vl(l∈{1, ..., n}).4
+Definition 4 (Network model). A network modelis a tuple M =(A, 
+, g, ν), where: Ais a non-empty set of agents, 
+is a binary relation on Arepresenting the network structure, g:NOM→Ais a function assigning an agent to each nominal, and ν:A →Vfullis a valuation assigning a full assignment ν(a)to each agent a ∈A, i.e. a complete specification of the features of each agent in the network. The pair (A, 
+)will be referred to as a frameand a model built on a frame (A, 
+)is simply a model obtained by adding a gand aνto the frame.
+For instance, if we have two properties or “feature variables”, health status and gender, a full assignment assigns one value for each variable to each agent in the network. In other words, no property of any agent is left undefined in a model. We can move on to the semantics for the language LSN:
+Definition 5 (Semantics of LSN). Given a M =(A, 
+, g, ν), an a ∈Aand a formula ϕ ∈LSN, we define the truth of ϕat ain Minductively by:
+M, a |= Vl = r iff ν(a)(l) = r
+M, a |= i iff g(i) = a
+M, a |= ¬ϕ iff itisnotthecasethat M, a |= ϕ
+M, a |= ϕ ∧ ψ iff M, a |= ϕ and M, a |= ψ
+M, a |= Uϕ iff forall b ∈ A;M, b |= ϕ
+M, a |= Fϕ iff forall b ∈ A; a 
+ b implies M, b |= ϕ
+M, a |= @iϕ iff M, g(i) |= ϕ
+We say that a formula ϕis satisfiableif there is a model M =(A, 
+, g, ν)and an agent a ∈Asuch that M, a |=ϕ(and unsatisfiable otherwise). If this is the case, we will also simply say that asatisfies ϕ(taking Mto be given). Two formulas ϕand ψare said to be pairwise unsatisfiableif ϕ ∧ψis unsatisfiable. Given a model M =(A, 
+, g, ν)and a formula ϕwe write M |=ϕif M, a |=ϕfor all a ∈A. A formula ϕis said to be valid with respect to a class of framesif M |=ϕfor all models Mbuilt on some frame from the class.
+4The reader might notice that we only need fullassignments to define models. However, partial assignments will simplify things when we will define our dynamic Logic for Diffusion in Social Networks in Section2.2.
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 53
+A formula is said to be just validif it is valid with respect to the class of all frames. The logic consisting of the set of all valid formulas will be denoted LSNand referred to as the logic for social networks.
+While choosing a modallanguage seems natural to describe network structures, the reader might wonder why we choose a hybridone. Ref.[8]has shown that some global properties of graphs standardly discussed in graph theory are neither definable in basic modal language (even if one adds a transitive closure modal operator to the language) nor in any bisimulation invariant extension of it, such as modal μ-calculus: connectivity, acyclicity, and Hamiltonian property (i.e., whether there is a cycle passing through each vertex of a graph exactly once), for instance. Add nominals and @inormal modal operators and all those properties become definable, as [8]shows. While our language does not include the transitive closure operator used in [8]and therefore cannot express connectivity and acyclicity with the same succinctness,5it can express the Hamiltonian property in the exact same way introduced in [8].
+We leave the full expressivity comparison between the present framework and others for future research, but give four examples of global properties of networks expressible in our language: irreflexivity (no agent is linked to itself), symmetry (if a first agent is linked to a second one, then the second one is also linked to the first one), full connectivity (all different agents are linked to each other), n-connectivity (there is a path of length at most nbetween any two pair of different agents):
+A frame (A, 
+)is
+irreflexiveiff (A, 
+) |=@i¬Fi,
+symmetryiff (A, 
+) |=@iFj→@jFi,
+fully connectediff (A, 
+) |=@i(¬j→Fj),
+n-connected(n ∈N ≥1) iff (A, 
+) |=@i(¬j→(Fj∨F2j∨....Fnj)),where Fkis given by:
+F1:=F
+Fk+1:=FFk.
+Those global connectivity properties will impact the diffusion phenomena we are interested in. For in-stance, recall the initial epidemic “SI model” example from Section1: if a network is n-connected, all agents will become infected after a period of length at most n. Hence, the hybrid static framework introduced so far is rather promising: it is expressive enough to describe the distribution of features among agents in the network, as well as some network properties which are relevant to how those features will be redistributed in the future. In the next subsection, we introduce the tools to talk precisely about changesor transformationsof such network situations.
+2.2. Dynamic transformations
+We now extend our logic to deal with the dynamics of networks. We make two important design choices. First, we will be concerned exclusively with one particular type of change: the change of distribution of features of agents within a social network structure. This means that we assume that agents do not change names and that the network structure is fixed. Second, we take a very general point of view: our agents are essentially just bundles of features with stable names, and the question of howsuch features should change is so open-ended that we consider that the safest option is to offer a framework which is general enough to allow for any such type of change, as long as it is locally definable in terms of our language. Consequently, our setting can be refined in many ways to accommodate different types of applications and represent their corresponding dynamics. Our framework allows to “plug-in”: 1) how many properties of agents are relevant, 2) how many values each of these properties can take and 3) according to which rules such static models
+5Section6.3discusses extensions of our framework with transitive closure operators (of both the static and dynamic modalities).
+54 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+should be updated, i.e., how those features should be redistributed on the network. In other words, we are abstracting as much as possible from particular diffusion examples given by the networks analysis literature by building a framework which can deal with most of them.
+What we want is a way to obtain a new model from a given model through some transformation. In this respect, our dynamic modalities will be comparable to the event models modalities of Dynamic Epistemic Logic [6,46]. However, instead of event models, we will talk about dynamic transformations.
+Definition 6 (Dynamic transformations). A dynamic transformationis a pair D=(Φ, post)consisting of a non-empty finite set Φof pairwise unsatisfiable formulas (from the language LDSNto be defined in Definition7)6and a post-condition function post:Φ →V. The set Φwill be referred to as “preconditions”, and given a precondition ϕ ∈Φ, we will call the assignment post(ϕ) ∈Vthe “post-condition” of ϕ.
+Note that the post-conditions are partial assignments and not full assignments. The intuition behind this definition is that if an agent satisfies a ϕ ∈Φ(in which case, ϕis necessarily unique), then after the dynamic transformation D, achanges her features as specified by post(ϕ). As post(ϕ)is a partial assignment adoes not change all her features, only the ones in dom(post(ϕ)).
+On the syntactic level, we add formulas of the form [D]ϕfor a given dynamic transformation D. In the following we consider a fixed set of dynamic transformations to be given and denote it by DT. Here is the syntax of our full dynamic language:
+Definition 7 (Syntax of language for diffusion in social networks LDSN). The syntax of the language for diffusion in social networks, denoted LDSN, is given by:
+ϕ ::= Vl = r | i | ¬ϕ | ϕ ∧ ϕ | Fϕ | Uϕ | @iϕ | [D]ϕ,
+where Vl=r∈FP, i ∈NOM, and D∈DT.
+As for the static language LSN, whenever needed, to make explicit which set of dynamic transfor-mationsDT(and feature propositions FP) a language is built upon, we use the notation LDSN(DT)(LDSN(FP, DT)).
+The satisfaction of formulas involving dynamic modalities relies on transforming the model at hand. This is captured by the following definition:
+Definition 8 (Transformation updates). Given a model M =(A, 
+, g, ν)and a dynamic transformation D=(Φ, post), the updatedmodel under the transformation Dis MD=(A, 
+, g, ν), where νis defined by:
+ν
+(a)(l) =
+⎧⎪⎨ ⎪⎩
+post(ϕ)(l) ifthereisa ϕ ∈ Φ suchthat M, a |= ϕ
+and l ∈ dom(post(ϕ))
+ν(a)(l) otherwise
+(1)
+for all a ∈Aand all l∈{1, ..., n}.
+As previously mentioned, the intuition is that if an agent satisfies a ϕ ∈Φthen, after the dynamic transformation D, she changes her features as specified by post(ϕ). More formally, assume that an agent a
+6We have to be a little careful here. To avoid circular definitions we cannot allow the dynamic transformation D=(Φ, post)to have precondition formulas in Φinvolving Ditself. Nevertheless, we can allow formulas of LDSNin Φconstructed on an “earlier stage” in a simultaneous inductive definition of dynamic transformations and the language LDSN. In other words, one should view Definition6and Definition7as one simultaneous recursive definition. The issue is similar to the issue of defining the full language of Dynamic Epistemic Logic [46, Ch. 6].
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 55
+satisfies ϕand consider the variable Vl. If l/∈dom(post(ϕ)), then Vl=rwill be true of aafter Dif, and only, if Vl=rwas true of abefore D. On the other hand, if l∈dom(post(ϕ)), then Vl=rwill be true of aafter Dif, and only, if post(ϕ)(l) =r. Note that the “otherwise” case in (1)takes care of two situations, namely the situation where there are no formulas in Φtrue of the agent a, and the situation where there might be a formula ϕ ∈Φtrue of a, but the feature in question, l, is not in the domain of post(ϕ).
+The semantics of the dynamic language can now be given:
+Definition 9 (Semantics of LDSN). Given a M =(A, 
+, g, ν), an a ∈Aand a formula ϕ ∈LDSN, we define the truth of ϕat ain Minductively as in Definition5with the additional clause:
+M, a |= [D]ϕ iff MD
+, a |= ϕ.
+Satisfiability, validity, and pairwise unsatisfiability are generalized in the obvious way from Definition5. The logic consisting of the set of all valid LDSN-formulas will be denoted LDSNand referred to as Logic for Diffusion in Social Networks.
+Before moving on, let us consider the small example from the introduction concerning diffusion of a disease again. Here we might have two variables VHSand VGIkeeping track of the health status of the agents and whether they are genetically immune, i.e. RHS={susceptible, infected, recovered}and RGI={yes, no}. Thus, VHS=susceptible ∧VGI=nois true of an agent if she is susceptible to the disease and she is not genetically immune. We could then specify the following dynamic transformation D=(Φ, post), for instance:Φ:post:VHS=susceptible∧VGI=no∧FVHS=infectedpost(HS)=infectedVGI=yespost(HS)=recoveredVHS=infectedpost(HS)=recoveredThis dynamic transformation represents the fact that a non-genetically immune susceptible agent becomes infected if at least one of her neighbors is infected, while a genetically immune agent is immediately recovered and does not get infected ever. Moreover, after being infected an agent moves to being recovered. As there is no specification of how agents would move from being recovered to being susceptible (or infected), recovered agents become immune to the disease too. This example is minimal in the sense that it involves only two properties of agents and assumes that one property is spreading (health status) while the other is not (genetic immunity status). However, our framework can go way beyond this simple example as it allows for combining several properties, spreading or not. More complex examples of applications of LDSNcan be found in Section5.
+It follows from Definition8that, for every network model Mand every dynamic transformation D, the updated network model MDalways exists. Moreover, no agent from Ais deleted when moving to the new model MD. Thus for every pair (M, a)of a network model Mand an agent aof M, and for every dynamic transformation D, the pair (MD, a)exists. Hence, contrary to public announcement logic or traditional dynamic epistemic logic, a formula can be evaluated in a state (M, a)exactly when it can be evaluated in a state (MD, a). For this reason, there is no need to give the semantics of the dynamic modality [D]in term of a conditional clause. Moreover, it implies that dynamic transformations are “functional”, in the sense that each dynamic transformation Dbehaves as a function on the class of pointed network models (M, a), in accordance with most of the examples in the network analysis literature. This is reflected in the logic by the fact that all dynamic transformations are their own duals, i.e.
+[D]ϕ ↔ ¬[D]¬ϕ,
+56 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+is a validity for all dynamic transformations Dand all formulas ϕ. For these reasons, we can always define the sequential application of the same dynamic transformation Din a straightforward way as follows:
+Definition 10 (MkD). Given a network model Mand a dynamic transformation D, let MkDbe defined recursively for all k∈N0by:
+M0D :=M
+M(k+1)D :=
+	
+MkD
+D
+.
+Some long-term behaviors of networks can be observed. Given a network model Mand a dynamic transformation D, an interesting question is whether the network stabilizes, that is, whether successive updates by Dwill result in a network model which does not change under further update by D, i.e. a fixed-point of the model transformation D.
+Definition 11 (Stability of a model). A network model Mis said to be stableunder a dynamic transforma-tionD, if M =MD. Mis said to stabilizeunder the dynamic transformation D, if there is a k∈N0such that MkDis stable.
+Can our logic say something about such limit behaviors of networks? Yes, it can: it can capture the notion of stability. Let us explain how to express in our language that a network is stable.7Given a model M =(A, 
+, g, ν), the full assignment ν(a)completely describes the features of a, thus the complete features of ais expressed by:
+ϕν(a) :=
+n
+l=1
+Vl = ν(a)(l).
+Moreover, note that the set of all possible full assignments Vis finite. Thus, we can “quantify” over it in our language and express that a network model is stable under Dby8:
+ϕstable(D) :=
+
+s∈Vfull
+	
+ϕs → [D]ϕs
+
+
+. (2)
+That this is in fact so follows from the following lemma:
+Lemma 12. A network model Mis stable under Dif, and only if,
+M |= ϕstable(D).
+Let us summarize what we have done so far. First, we have defined a static logic to talk about features of agents in a social network. Then, we have defined the set of transformations of the distribution of those features which are locally definable in terms of preconditions and postconditions within our (restricted)
+7While our language can express stability, it cannot express stabilization. The straight forward way would be to add the Propo-sitional Dynamic Logic (PDL) transitive closure construct ∗to our modality [D][25]. However, it would be interesting to find a formula without the D∗operator that defines stabilizing networks, just as done in [49]for the case of a logic of preference change. We leave this for future research. Stabilization and the transitive closure operator ∗are discussed in more details in the concluding Section6.
+8Another way of expressing that a network model is stable would be to follow the line of [29]. If VL=ris true of some agent and the network is stable, this means that none of the preconditions ϕ ∈Φof Dfor which post(ϕ)would change the value of Vlcan be satisfied at the agent. Then, for every feature we can write the conjunction of the negation of all preconditions that would change this feature. Finally, we can take the disjunction over all possible features and thereby obtain a formula for a network being stable. This, of course, would result in a much more complex formula, however, it would avoid the explicit use of the [D]modality.
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 57
+language. Moreover, we have shown that our language can capture some static properties of networks, such as n-connectedness, and some dynamic properties of network models such as stability. In a nutshell, we have presented a logic able to describe the type of states of social networks and the type of changes which we wanted to capture. In the next section, we will consider what kind of reasoningabout those networks is supported by our logic, by giving a complete proof-system for it.
+3. Axiomatizations
+In this section, we will provide sound and complete Hilbert-style proof systems for the logics of Section2. The axiomatization of the static logic LSNfollows that of [11,2]with a few modifications, while the axiom-atization of the dynamic logic LDSNexpands that of the static logic with “reduction axioms” – a standard technique of Dynamic Epistemic Logic [6,46].
+Before giving the Hilbert-style axiomatization of LSN, we recall some standard terminology for Hilbert-style proof systems: A proof of ϕis a finite sequence of formulas ending with ϕsuch that every formula in the sequence is either an axiom or follows from previous formulas in the sequence using one of the proof rules. We denote this by ϕ. We use Sfor provable in the proof-system for LSNand Dfor provable in the proof-system for LDSN. In the following, Xwill thus stand for either Sor D. For a set of formulas Γ, ΓXϕholds if there are ψ1, ..., ψn∈Γsuch that Xψ1∧... ∧ψn→ϕ. Given a set of formulas Σ, let X+Σdenote the logic obtained by adding all the formulas in Σas axioms. That ϕis provable in the logic X+Σwill then be denoted by X+Σϕ. A set of formulas Γis said to be X+Σ-inconsistent if ΓX+Σ⊥, and X+Σ-consistent otherwise. A formula ϕis pure if it does not contain any feature propositions. A set of formulas Σis called substitution-closed if it is closed under uniform substitution of nominals by nominals.
+3.1. Complete axiomatization of LSN
+The Hilbert-style axiomatization of LSNis shown in Fig.1. As previously mentioned, the axiomatization is fairly standard in the hybrid logic literature except for the axioms Char.Prop.1 and Char.Prop.2. While Char.Prop.1 ensures every variableVlis assigned at least one value, Char.Prop.2 ensures that no variableVlis assigned more than one value.
+Soundness and completeness of this type of axiomatization are also standard results in the hybrid logic literature (see [11,2]). Thus, we do not include the proofs of these properties and only state the completeness theorem here:
+Theorem 1 (Completeness of LSN). Let Σbe a substitution-closed set of pure formulas. Every set of formulas that is LSN+Σ-consistent is satisfiable in a model whose underlying frame validates all the formulas in Σ.
+This form of completeness theorem is typical for hybrid logic and highlights one of its advantages. As traditional with completeness proofs, when assuming that a formula ϕis valid and that it is not provable, the set {¬ϕ}becomes consistent. Then, by the above theorem, we can derive a counter-model to ϕ, which yields a contradiction to the assumption that ϕwas not valid – thus ϕmust be provable. The benefit of the hybrid logic is that we can make sure that this counter-model is of a typical kind, namely a model where each world is named by a nominal. This further implies that the underlying frame validates all formulas in Σ(as Σis substitution closed). Thus, our counter-model is based on a frame from the class of frames defined by Σand we thereby automatically achieve completeness with respect to the class of frames defined by Σ. (Going through an extension of the standard translation of modal logic into first-order logic, one can see that pure formulas will always define first-order properties of frames [12].)
+The strength of this kind of automatic completeness is easily illustrated by considering a particular class of networks, namely networks where the relation 
+is irreflexive and symmetric – corresponding to the
+58 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+Axioms:Allsubstitutioninstancesofpropositionaltautologiesnl=1(r∈RlVl=r)Char.Prop.1nl=1r∈Rl(Vl=r→s∈Rl\{r}¬Vl=s)Char.Prop.2X(ϕ→ψ)→(Xϕ→Xψ)1KX@i(ϕ→ψ)→(@iϕ→@iψ)K@@iϕ↔¬@i¬ϕSelfdual@@iiRef@@i@jϕ↔@jϕAgreei→(ϕ↔@iϕ)IntroductionX@iϕ→@iϕ1Back(@iXj∧@jϕ)→@iXϕ1BridgeUiGMRules:Fromϕandϕ→ψ,inferψModusponensFromϕ,inferXϕ1NecessitationofXFromϕ,infer@iϕNecessitationof@From@iϕ,whereidoesnotoccurinϕ,inferϕNameFrom(@iXj∧@jϕ)→ψ,wherei
+=jandjdoesnotoccurinϕorψ,infer@iXϕ→ψ1Paste
+1Here Xdenotes either For U.
+Fig.1.TheHilbert-styleproofsystemofLSN.
+Axioms:AllaxiomsforLSNofFig.1[D]Vl=r↔(ϕ∈Φ,post(ϕ)(l)=rϕ)∨(¬(ϕ∈Φ,l∈dom(post(ϕ))ϕ)∧Vl=r)Red.Ax.Prop.[D]i↔iRed.Ax.Nom.[D](ϕ∧ψ)↔[D]ϕ∧[D]ψRed.Ax.∧[D]¬ϕ↔¬[D]ϕRed.Ax.¬[D]@iϕ↔@i[D]ϕRed.Ax.@[D]Fϕ↔F[D]ϕRed.Ax.F[D]Uϕ↔U[D]ϕRed.Ax.U[D][D]ϕ↔[(D;D)]ϕRed.Ax.DDRules:AlltherulesforLSNofFig.1
+For all dynamic transformations D, D∈DT.
+Fig.2.TheHilbert-styleproofsystemofLDSN.undirected networks very often studied in social networks analysis.9As mentioned in Section2.1irreflexivity and symmetry can be expressed (by pure formulas) in LSN. Thus, adding all substitution instances of these formulas allows us to derive a complete axiomatization of the logic of undirected networks.
+3.2. Complete axiomatization of LDSN
+We now move on to give a complete axiomatization of the full dynamic logic LDSN. The axiomatization is shown in Fig.2. The new axioms, referred to as reduction axioms, allow us to reduce all talk about dynamic properties of the network models to talk about their static properties. Moreover, they give us a better understanding of the dynamic transformations. For instance, the intuition behind the first reduction
+9This is also the class of networks, representing “friendship”, which is considered by [44,29].
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 59
+axiom Red.Ax.Prop. is that if the variable Vlis assigned the value rafter the dynamic transformation D, then before the transformation either i)one of the post-conditions of Dthat specify a change resulting in Vl=r, is satisfied, or ii)no precondition of Dthat specify a change to the value taken by variable Vlis satisfied and Vl=ris already true.
+The intuition behind the axiom Red.Ax.Nom. is that dynamic transformations do not change the names of agents. The axiom Red.Ax.∧says that dynamic transformations commute with conjunction, while the axiom Red.Ax.¬says that they also commute with negation. That negation commutes with a dynamic modality might seem a bit surprising to readers familiar with public announcement logic or traditional dynamic epistemic logic. However, as dynamic transformations can always be executed (as discussed after Definition9), ¬ϕis true after the dynamic transformation Dif, and only if, it is not the case that ϕis true after a dynamic transformation D. The axioms Red.Ax.@, Red.Ax.F, and Red.Ax.Ufurther state that the modalities @i, F, and Ucommute with dynamic transformations. The fact that dynamic transformation modalities commute with the other modalities highlights the fact that dynamic transformations of network models can be reduced to local changes at each agent in the network models. As such, the reduction axioms provide new insights about the behavior of dynamic transformations.
+The way we will show completeness of this proof system is the usual way in Dynamic Epistemic Logic, namely by providing a truth-preserving translation from LDSNinto LSN. Before this, however, we need to define the composition of two dynamic transformations10as used in the last reduction axiom of Fig.2.11
+Definition 13 (Composition of dynamic transformations). Given two dynamic transformations D=(Φ, post)and D=(Φ, post), the composition (D; D) =(Φ, post)is such that
+Φ
+ =
+
+ϕ ∧ [D]ψ | ϕ ∈ Φ, ψ ∈ Φ
+
+
+∪
+
+ϕ ∧ [D]
+ 
+ψ∈Φ
+¬ψ
+ϕ ∈ Φ
+
+∪
+
+ϕ∈Φ
+¬ϕ
+
+∧ [D]ψ | ψ ∈ Φ
+
+
+,
+and postis such that
+post	
+ϕ ∧ [D]ψ
+
+
+(l) = post(ψ)(l), if l ∈ dom
+	
+post(ψ)
+
+
+post	
+ϕ ∧ [D]ψ
+
+
+(l) = post(ϕ)(l), if l ∈ dom
+	
+post(ϕ)
+
+
+\ dom
+	
+post(ψ)
+
+
+post
+
+ϕ ∧ [D]
+ 
+ψ∈Φ
+¬ψ
+
+(l) = post(ϕ)(l), if l ∈ dom
+	
+post(ϕ)
+
+
+post
+
+ϕ∈Φ
+¬ϕ
+
+∧ [D]ψ
+
+(l) = post(ψ)(l), if l ∈ dom
+	
+post(ψ)
+
+
+.
+Note that this definition is well-defined as Φwill consist of pairwise unsatisfiable formulas. Moreover, while this definition might seem a bit complicated, this is only due to the fact that we have to take into account the following three cases for a given agent:
+10Note that we treat “;” purely as a semantic operation on dynamic transformations. One could also have included “;” directly in the syntax in Definition7. However, we have chosen not to do so, as we only use this composition of dynamic transformations for proving completeness.
+11At first sight the last reduction axiom Red.Ax.DDmight seem superfluous. However, as we define our translation from LDSNto LSN“outside–in” on formulas, we need this reduction axiom for composition. If one defines the translation “inside–out” on formulas one would instead need “replacement of equivalents”. However, “replacement of equivalents” cannot be derived from the other axioms in standard axiomatizations of public announcement logic and we suspect it cannot be here either. For an excellent discussion of these subtle issues concerning axiomatizations of dynamic epistemic logics see [47].
+60 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+(i)One of the formulas in Φis satisfied at the agent and afterwards the agent satisfies one of the formulas in Φ
+(ii)One of the formulas in Φis satisfied at the agent, but after the dynamic transformation Dthe agent does not satisfy any formula in Φ
+(iii)None of the formulas in Φis satisfied at an agent, but after the dynamic transformation Dthe agent does satisfy one of the formula in Φ
+These three cases give rise to the three sets in the definition of Φ. Moreover, these three cases give rise to different definitions of post. In the case of(i), there are three additional sub-cases according to whether a)the partial assignment post(ψ)specifies a change of a feature, orb)post(ψ)does not specify a change of a feature, but post(ϕ)does, orc)neither a)norb)is the case. The cases a)andb)are directly taken care of in the definition of post, whereasc)is indirectly taken care of by the fact that postmight be partial assignment.
+The following lemma, about composition of dynamic transformations will be useful:
+Lemma 14. For every network model Mand any two dynamic transformations Dand Dwe have that:
+	
+MD
+D
+=M(D;D) (3)
+Before proving completeness we need to check the soundness of the reduction axioms (which, of course, also gives us soundness of the proof system). This is ensured by the following lemma:
+Lemma 15. For all models M =(A, 
+, g, ν)and all a ∈A, the following hold:
+M, a |= [D]Vl = r iff M, a |=
+ 
+ϕ∈Φ, post(ϕ)(l)=r
+ϕ
+
+∨
+
+¬
+ 
+ϕ∈Φ, l∈dom(post(ϕ))
+ϕ
+
+∧ Vl = r
+
+(4)
+M, a |= [D]i iff M, a |= i (5)
+M, a |= [D]¬ϕ iff M, a |= ¬[D]ϕ (6)
+M, a |= [D](ϕ ∧ ψ) iff M, a |= [D]ϕ ∧ [D]ψ (7)
+M, a |= [D]@iϕ iff M, a |= @i[D]ϕ (8)
+M, a |= [D]Fϕ iff M, a |= F[D]ϕ (9)
+M, a |= [D]Uϕ iff M, a |= U[D]ϕ (10)
+M, a |= [D]
+
+D
+ϕ iff M, a |= @
+	
+D;D
+
+ϕ (11)
+Proof.We only provide the proof of (4)and leave out the other cases. Let MDbe (A, 
+, g, ν), where νis defined as in (1). Then we have the following equivalences:
+M, a |= [D]Vl = r iff MD
+, a |= Vl = r
+iff ν
+(a)(l) = r.
+Note that, ν(a)(l) =ris the case if, and only if, either there is a ϕ ∈Φsuch that M, a |=ϕand post(ϕ)(l) =r, or there is no such ϕ, but ν(a)(l) =r. Now, the first disjunct of this disjunction is equivalent to M, a |=(ϕ∈Φ,post(ϕ)(l)=rϕ)while the second is equivalent to M, a |=(¬(ϕ∈Φ,l∈dom(post(ϕ))ϕ) ∧Vl=r). Hence,
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 61
+t(Vl=r)=Vl=rt([D]Vl=r)=t((ϕ∈Φ,post(ϕ)(l)=rϕ)∨(¬(ϕ∈Φ,l∈dom(post(ϕ))ϕ)∧Vl=r))t(i)=it([D]i)=t(i)t(¬ϕ)=¬t(ϕ)t([D]¬ϕ)=t(¬[D]ϕ)t(ϕ∧ψ)=t(ϕ)∧t(ψ)t([D](ϕ∧ψ))=t([D]ϕ∧[D]ψ)t(ϕ)=t(ϕ)1t([D]ϕ)=t([D]ϕ)1t([D][D]ϕ)=t([(D;D)]ϕ)
+1Here is either F, @i, or U.
+Fig.3.Thetranslationt:LDSN→LSN.
+ν
+(a)(l) = r iff M, a |=
+ 
+ϕ∈Φ,post(ϕ)(l)=r
+ϕ
+
+∨
+
+¬
+ 
+ϕ∈Φ, l∈dom(post(ϕ))
+ϕ
+
+∧ Vl = r
+
+,
+and (4)has been proven.
+The soundness of the axiomatization of LDSNnow follows from the soundness of the axiomati-zation ofLSNtogether with Lemma15. To show completeness we first define a translation tfrom LDSNinto LSNas shown in Fig.3. Note that the translation tis not defined inductively on the usual notion of complexity of a formula. Therefore we cannot prove results regarding tby in-duction on this complexity. However, the complexity of the formula immediately succeeding a dy-namic transformation decreases through the translation, and we can use this fact. A new com-plexity measure c, such that cdecreases for every step of the translation, can be defined as fol-lows:
+Definition 16 (New complexity measure c). Let the new complexity measure c :LDSN∪DT→N, be defined as follows:
+c(Vl = r) = 1
+c(i) = 1
+c(¬ϕ) = 1+c(ϕ)
+c(ϕ) = 1+c(ϕ)
+c(ϕ ∧ ψ) = 1+max
+	
+c(ϕ), c(ψ)
+
+
+c
+	
+[D]ϕ
+
+
+=
+	
+3 · |Φ|+3+c(D)
+
+
+· c(ϕ)
+c(D) = max
+
+c(ψ) | ψ ∈ Φ
+
+
+where is “@i”, “F”, or “U”, and D=(Φ, post).
+We can show the following useful result: the translation of a dynamic formula can be reduced to the translation of a less complex formula:
+Lemma 17. For all i ∈NOM, all Vl=r∈FP, all ϕ, ψ∈LDSN, and all D, D∈DTthe following are true:
+1.c([D]i) >c(i)
+2.c([D]Vl=r) >c((ϕ∈Φ,post(ϕ)(l)=rϕ) ∨(¬(ϕ∈Φ,l∈dom(post(ϕ))ϕ) ∧Vl=r))
+3.c([D]¬ϕ) >c(¬[D]ϕ)
+4.c([D]ϕ) >c([D]ϕ)
+62 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+5.c([D](ϕ ∧ψ)) >c([D]ϕ ∧[D]ψ)
+6.c([D][D]ϕ) >c([D;D]ϕ)
+The proof of this lemma is quite cumbersome and involves tedious computation. Thus, for space reasons, we do not include it here. This lemma allows us to prove that every formula of the logic LDSNis provably equivalent to its translation in LSN:
+Lemma 18. For all LDSNformulas ϕ,
+D ϕ ↔ t(ϕ) (12)
+Proof.The proof goes by induction on the new c-complexity. For c(ϕ) =1, ϕis either of the form Vl=ror of the form i. In both cases ϕ =t(ϕ)and (12)is trivially satisfied. Now suppose that (12)holds for allϕwith c(ϕ) ≤n. Then, we need to prove that (12)holds for allϕwith c(ϕ) =n +1. Thus, assume that ϕis a formula such that c(ϕ) =n +1. We need to distinguish 4 cases: i) ϕis of the form ¬ψ; ii) ϕis of the form ψ, with as in Definition16; iii) ϕis of the form ψ1∧ψ2; and iv)ϕis of the form [D]ψ. We leave out the straightforward proofs of cases i), ii) and iii). To prove iv), we need to check the following sub-cases, corresponding to the 6 points of Lemma17:
+1.ϕis of the form [D]i. By Lemma17.1and induction hypothesis, Di ↔t(i). By Red.Ax.Nom and the fact that t(i) =t([D]i), D[D]i ↔t([D]i).
+2.ϕis of the form [D]Vl=r. For readability, let us denote (ϕ∈Φ,post(ϕ)(l)=rϕ) ∨(¬(ϕ∈Φ,l∈dom(post(ϕ))ϕ) ∧Vl=r)by χ. By Lemma17.2and induction hypothesis Dχ ↔t(χ). By Red.Ax.prop and propositional logic, D[D]Vl=r↔t(χ). Since t([D]Vl=r) =t(χ), we conclude that D[D]Vl=r↔t([D]Vl=r).
+3.ϕis of the form [D]¬ψ. By Lemma17.3and induction hypothesis D¬[D]ψ↔t(¬[D]ψ). By Red.Ax¬and propositional logic, D[D]¬ψ↔t(¬[D]ψ)and since t([D]¬ψ) =t(¬[D]ψ), we can conclude that D[D]¬ψ↔t([D]¬ψ).
+4.ϕis of the form [D]ψ. Similar to the case 3. just using Lemma17.4and the reduction axiom Red.Ax.instead.
+5.ϕis of the form [D](ψ1∧ψ2). Similar to the case 3. just using Lemma17.5and the reduction axiom Red.Ax.∧instead.
+6.ϕis of the form [D][D]ψ. Similar to the case 3. just using Lemma17.6and the reduction axiom Red.Ax.DDinstead.
+From Lemma18and the soundness of the proof system, it follows directly that all formulas are also semantically equivalent to their translation:
+Lemma 19. For all LDSNformulas ϕ, all models M =(A, 
+, g, ν), and all a ∈A,
+M, a |= ϕ ⇐⇒ M, a |= t(ϕ)
+Note that, translating pure formulas from LDSNresults in pure formulas in LSN. The general complete-ness result now follows:
+Theorem 2 (Completeness for LDSN). Let Σbe a substitution-closed set of pure LDSN-formulas. Every set of LDSN-formulas that is D +Σ-consistent is satisfiable in a model whose underlying frame validates all the formulas in Σ.
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 63
+Proof.Assume that Γis D +Σ-consistent. For a set of LDSN-formulas X, let t(X) :={t(ϕ) |ϕ ∈X}. Then t(Γ)is S +t(Σ)-consistent, for assume otherwise: Then there are ϕ1, ..., ϕn∈Γsuch that S+t(Σ)t(ϕ1∧... ∧ϕn) →⊥. But then also D+Σt(ϕ1∧... ∧ϕn) →⊥(using Lemma18on formulas in Σ) and by Lemma18, D+Σϕ1∧... ∧ϕn→⊥, which is a contradiction to Γbeing D +Σ-consistent. Now by Theorem1, t(Γ)is satisfiable in a model M(which is also a model for LDSN), and by Lemma19it follows that Γis also satisfiable in M.
+Finally, for all pure formulas ϕ ∈Σ, t(ϕ)is a pure formula. Thus by Theorem1the underlying frame ofMvalidates all of the formulas t(ϕ) ∈t(Σ). But by Lemma19the underlying frame then also validates all ϕ ∈Σ.
+4. Terminating tableau systems
+In this section we add to the meta-theory of our static and dynamic logics by designing terminating tableau systems for them. Moreover, the tableau systems provide decision procedures for the logics which in turn let us automatically verify general properties of social network dynamics expressible in our logic. We start by providing a tableau system for the static logic LSNin Section4.1before moving on to a tableau system for the dynamic logic LDSNin Section4.2.
+4.1. A tableau system for LSN
+Let us start by explaining how tableau proofs work in general. The approach here is highly inspired by the work of Bolander and Blackburn [13,14]. In fact, our tableau system for LSNis identical to theirs with the exception of rules to deal with our special feature propositions. The proofs of termination, soundness, and completeness are also similar to the proofs in [13]and thus, the details are left out.
+By a “tableau” we mean a downward branching tree where each node is labeled by a formula. The top node will be referred to as the “root” and the final bottom nodes will be referred to as “leaves”. A branch is a finite path from the root to a leaf. Tableaux are expanded using tableau rules. The rules apply to branches and specify how a given branch can be expanded.
+We assume a new countable infinite set of prefixesPref. We will denote elements of Prefby σ, τ, ρ...and so on. The formulas labeling nodes in the tableaux will be prefixed formulasof the form σϕ, for a σ∈Prefand ϕa LSN-formula, or accessibility formulasof the form σ
+τfor σ, τ∈Pref.12
+The tableau rules for the tableau system for LSNare given in Fig.4. The rules are to be read in the following way: If a formula above the horizontal line occurs on a branch, then the branch can be expanded with a node(s) labeled by the formula(s) below the line. If more than one formula occurs above the line, all these formulas have to occur on a branch before the rule can be applied. If several formulas occur below the horizontal line separated by vertical lines, this means that the branch is split into several new branches each expanded with a node labeled by the given formula. Ignoring the accessibility formulas and formulas of the form σi, the formula above the horizontal line in a rule will be called the premiseof the rule and the formula(s) below the horizontal line the conclusion(s)of the rule.
+The rules (¬F), (@), (¬@)and (¬U)are called prefix generation rules. The construction of a tableau is done in the usual way with the constraints that no prefix generation rule is applied twice to the same premise on the same branch and a formula is never added to a branch if it already occurs on it. If one of the rules (close1)or (close2)have been applied to a branch, no other rules can be applied to that branch. Abranch is called closed if one of the rules (close1)or (close2)have been applied to it, otherwise the branch
+12The symbol “” was also used to represent the network structure in network models, but here we reuse it for accessibility formulas. Since the accessibility formulas are intended to specify the network structure of the model constructed in the completeness proof this reuse seems natural. Moreover, there will be no confusion as to when we are talking about neighbor agents in a network model or about accessibility formulas.
+64 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+σ¬iτi(¬)1σ¬¬ϕσϕ(¬¬)σϕ∧ψσϕσψ(∧)σ¬(ϕ∧ψ)σ¬ϕσ¬ψ(¬∧)σ@iϕτiτϕ(@)1σ¬@iϕτiτ¬ϕ(¬@)1σ¬Uϕτ¬ϕ(¬U)1σUϕτϕ(U)2σ¬Fϕσττ¬ϕ(¬F)1σFϕσττϕ(F)σϕσiτiτϕ(Id)σVl=r1σVl=r2...σVl=rkl(prop.cut)3σϕσ¬ϕX(close1)σVl=rσVl=rX(close2)4
+1The prefix τis new to the branch. 2The prefix τalready occurs on the branch.
+3Where Vland σalready occur on the branch, and Rl={r1, r2, ..., rkl}.
+4Where r
+=r.
+Fig.4.TableaurulesforthelogicLSN.is called open. A tableau is called closed if all its branches are closed, otherwise it is called open. A tableau proof of a formula ϕis a closed tableau with σ¬ϕas the root formula (for some prefix σ).
+Tableaux can been seen as non-deterministic searches for models that satisfy the root formula. Each branch represents such a possible model. In this way, the intuition behind the prefixes is that they represent agents in the models. Thus, a prefixed formula specifies what is “required” to be true in the models we are looking for and the accessibility formulas specify which accessibility relations have to hold between the worlds in the models.
+To make the tableau system terminate, we add a loop-check mechanismas the one used in [13]. We first need the following two definitions:
+Definition 20. For a branch Θand a prefix σoccurring on Θ, we define the set:
+TΘ(σ) := {ϕ | σϕ occurson Θ}.
+Definition 21 (Urfather). Given a branch Θand a prefix σoccurring on it, the urfatherof σ, written uΘ(σ), is the earliest introduced prefix τon Θsuch that TΘ(σ) ⊆TΘ(τ). A prefix σis an urfather on Θif there is a prefix τon Θsuch that σ=uΘ(τ).
+Now, in addition to the already mentioned constraints for constructing tableaux, we add the following loop-check constraint:
+(Loop-check) A prefix generation rule is only allowed to be applied to a formula σϕon a branch if σis a urfather on that branch.
+With the addition of this constraint we can prove the following theorem:
+Proposition 1. Any tableau constructed using the given tableau system for LSNis finite.
+The proof of this proposition makes use of a common subformula propertyof tableau systems, namely that for all prefixed formulas σϕoccurring on a tableau, ϕhas to be a subformula of the root formula
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 65
+of the tableau. This heavily relies on the particular formulation of the tableau rules and the notion of a subformula, of course. For propositional logic this is enough to ensure that tableaux always will be of a finite size bounded by the root formula (as there can only be finitely many subformulas of a formula). However, with the presence of prefix generation rules, there can potentially by infinitely many prefixed formulas as new prefixes can be introduced. Still there can only be finitely many prefixed formulas σϕfor each prefixσdue to the subformula property. Thus, an infinite tableau would mean infinitely many different prefixes on a branch, which can be shown to yield a contradiction with the loop-check constraint. For the details of this argument, see [13]– with a slight modification of the notion of a subformula, due to our atomic feature propositions, the proof of finiteness of tableaux from [13]can be directly adopted for the logic LSN.
+Now, given a formula ϕwe can start a tableau for σ¬ϕand keep applying rules until no more rules are applicable. This process is ensured to stop after finitely many steps according to Proposition1. The resulting finite tableau will either be closed, in which case completeness will ensure that ϕis valid, or the tableau will be open, in which case the model construction of the completeness proof (see below) provides us with a counter-model to the validity of ϕ. Thus, we have a decision procedure for the logic LSN, and it follows that:
+Theorem 3 (Decidability of LSN). The logic LSNis decidable.
+We now turn to soundness and completeness of the tableau system. Soundness is proved in the standard way for tableau systems and is straightforward by noticing that all the rules of Fig.4preserve satisfiability (in any given model). Then, if ϕis not valid, then ¬ϕis satisfiable and any tableau with σ¬ϕat the root will contain at least one satisfiable branch, which in turn cannot be closed. Thus, no closed tableau for σ¬ϕcan exist and ϕcannot be provable. Completeness is also proved in the standard way. That is, from an open saturatedtableau (–a tableau where all applicable rules have been applied) we construct a model that will be a model of the root formula. Now, if ϕis not provable then all tableaux for σ¬ϕare open, especially one that is saturated. Thus, from this saturated open tableau we can construct a model of ¬ϕ, which further implies that ϕcannot be valid.
+Constructing a model from an open branch of an open saturated tableau is the key step in the complete-ness proof together with proving that it actually is a model of the formulas on the branch. In constructing this model one has to be a bit careful as the set of prefixes cannot be used as the set of agents (as is often done) due to the loop-check condition. Instead, the set of agents will be all the urfarthers of the branch. Since prefix generation rules are not blocked by the loop-check condition for such prefixes we get closure under all the rules for urfarthers. With this, a truth lemma can be proven that states that whenever σϕoccurs on the open saturated branch Θ, ϕis satisfied at uΘ(σ)in the model constructed. Formally, we have (for the details see [13]):
+Theorem 4 (Completeness for LSN). If ϕis valid in LSN, then there is a tableau proof of ϕ.
+4.2. A tableau system for LDSN
+We extend the tableau system of Section4.1to a tableau system for LDSN. Moreover, we show that this extended tableau system is terminating, sound, and complete, as well. The approach in this section is highly inspired by the work of Hansen [23]. We first start by providing the tableau rules, we then show that the tableau system is terminating and we finally move on to the issues of soundness and completeness.
+Before introducing the tableau system, it should be remarked that due to the translation of LDSNintoLSN, and the sound, complete, and terminating tableau system for LSNjust given, we could derive a decision procedure for LDSNby simply first translating any LDSNformula we want to check for validity intoLSNand then use the decision procedure for LSNjust specified. However, as argued for dynamic epistemic logics in [23], when searching for an actual tableau proof it can be an advantage to have a direct tableau system for LDSNinstead of always going through the translation into LSN.
+66 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+All the tableau rules for LSN, from Figure4, plus the following rules:
+σ[D]ϕσT([D]ϕ)(D)σ¬[D]ϕσ¬T([D]ϕ)(¬D)
+Fig.5.TableaurulesforthelogicLDSN.
+Now, to formulate the tableau rules we will need the following “one step translation” of LDSNformulas of the form [D]ϕ:
+Definition 22. Define T:{[D]ϕ | D∈DT, ϕ ∈LDSN} →LDSN, by:
+T
+	
+[D]Vl = r
+
+
+=
+ 
+ϕ∈Φ, post(ϕ)(l)=r
+ϕ
+
+∨
+
+¬
+ 
+ϕ∈Φ, l∈dom(post(ϕ))
+ϕ
+
+∧ Vl = r
+
+T
+	
+[D]i
+
+
+= i
+T
+	
+[D](ϕ ∧ ψ)
+
+
+= [D]ϕ ∧ [D]ψ
+T
+	
+[D]¬ϕ
+
+
+= ¬[D]ϕ
+T
+	
+[D]@iϕ
+
+
+= @i[D]ϕ
+T
+	
+[D]Fϕ
+
+
+= F[D]ϕ
+T
+	
+[D]Uϕ
+
+
+= U[D]ϕ
+T
+	
+[D]
+
+D
+ϕ
+
+
+=
+
+D;D
+ϕ
+The rules for the tableau system for LDSNare shown in Fig.5. What we have done is essentially to translate the reduction axioms of Fig.2into tableau rules and added them to the rules for LSN. In this way, we are translating formulas “on-the-fly” and only when needed (inspired by [23]).
+We impose the same constraints on constructing tableaux as described in Section4.1, including the loop-check condition. The termination proof will follow the structure of the proof of termination for LSN, as sketched in the previous section. However, we first need a new notion of “subformula” to ensure that all formulas in a tableau are subformulas of the root formula. The complexity measure c, defined in Definition16, plays an important role here.
+Definition 23 (c-subformula). A formula ψis said to be a c-subformulaof a formula ϕif the following are satisfied:
+•c(ψ) ≤c(ϕ)
+•Every nominal occurring in ψalso occurs in ϕ
+With this notion of c-subformulas, we can prove a couple of useful lemmas:
+Lemma 24. Assume that the set of nominals NOMis finite and let k∈N. Then, there exist only finitely many distinct formulasϕwith c(ϕ) ≤k.
+Proof.Assume that the set of nominals NOMis finite and let k∈N. Clearly, only finitely many formulasϕwithout any dynamic transformation modality and with c(ϕ) ≤kcan be constructed (since we only have finitely many feature propositions and nominals). Denote this finite set A0. Then, only finitely many dy-namic transformations D=(Φ, post)such that Φ ⊆A0exist. Now, allowing these finitely many dynamic transformation modalities [D]to occur, only finitely many new formulas ϕwith c(ϕ) ≤kcan be constructed.
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 67
+Denote this new set of formulas by A1. These formulas can now be used to define a new finite set of dynamic transformations D=(Φ, post)with Φ ⊆A1. In this way, the recursive definition of Amcould easily continue and the sets Amwill all remain finite. Note that due to the requirement c(ϕ) ≤k, at some point we will not be able to construct any new dynamic transformations satisfying the requirement and thus, m∈NAmwill be a finite set containing all formulas ϕwith c(ϕ) ≤k.
+Lemma 25. For every LDSNformula ϕ, the set of all c-subformulas of ϕis finite.
+Proof.This follows straightforwardly from the definition of a c-subformula, Lemma24, and the fact that only finitely many nominals occur in ϕ.
+Lemma 26. For every tableau rule, except the rules (prop.cut), (close1) and (close2), the c-complexity of its conclusion(s) is less than (or equal to) the c-complexity of its premise.
+Proof.The proof goes by inspection of all the tableau rules in Figs.4and5. For the rules (D) and (¬D) the fact follows from Lemma17.
+We can now prove the desired subformula property:
+Lemma 27 (c-subformula property). Let Tbe a tableau with σ0ϕ0as the root formula. Then, for every prefixed formula σϕon T, ϕis a c-subformula of ϕ0.
+Proof.The proof goes by induction on the number of rule applications in T. Since no rule can introduce any new nominals, it is clear that all nominals occurring on Tmust occur in the root formula ϕ0. Moreover, by Lemma26, no rule application can increase the c-complexity from the premise to a conclusion except for the rules (prop.cut), (close1) and (close2). However, (close1) and (close2) have no conclusions and any conclusion τψof the (prop.cut) satisfies c(ψ) =1, which is less than or equal to c(ϕ0)since ϕ0is a formula. For these reasons, it follows that a conclusion of any rule application is a c-subformula of ϕ0provided that the premise is a c-subformula of ϕ0.
+This, together with Lemma25, directly implies the following useful lemma:
+Lemma 28. Let Θbe a branch of a tableau and let σbe a prefix occurring on Θ. Then the set TΘ(σ)is finite.
+With this lemma we can now follow the reasoning of [13]to obtain:
+Definition 29. Let Θbe a branch. If a prefix τhas been introduced to the branch using a prefix generation rule on a formula of the form σϕwe say that τis generated by σand write σ≺Θτ.
+Lemma 30. Let Θbe a tableau branch (constructed using the tableau system for LDSN). Then Θis infinite if and only if there exists an infinite chain of prefixes:
+σ1 ≺Θ σ2 ≺Θ σ3 ≺Θ . . . .
+Again, adopting the proof from [13], we obtain:
+Proposition 2. Any tableau constructed using the given tableau system for LDSNis finite.
+Now, just as in Section4.1, we obtain decidability:
+68 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+Theorem 5 (Decidability of LDSN). The logic LDSNis decidable.
+Let us move on to soundness and completeness of the tableau system for LDSN. Soundness follows from the soundness of the tableau system for LSNtogether with the fact that the new rules (D) and (¬D) preserve satisfiability, which again follows from Lemma15. For completeness, we adopt the approach used to show completeness of the tableau system for LSN, as very briefly sketched in Section4.1. Given an open saturated branch Θof a tableau for LDSN, we define the canonical model MΘ=AΘ, 
+Θ, gΘ, νΘby:
+AΘ = {σ | σ is anurfatheron Θ};
+
+Θ =
+	
+σ, uΘ(τ )
+
+
+∈ AΘ × AΘ | σ 
+ τ occurson Θ
+
+
+;
+gΘ(i) =
+
+σ, if σi occurson Θ,
+σ0, if σi doesnotoccuron Θ;
+νΘ(σ)(l) = r iff σVl = r occurson Θ;
+where σ0is just some fixed element of AΘ.
+Note that this model is well-defined. Now, the key step in the completeness of the tableau system is the following truth lemma:
+Lemma 31 (Truth lemma). Let Θbe an open saturated branch of the tableau system. For any urfather σonΘand any formula ϕ; if σϕoccurs onΘ, it holds that MΘ, σ|=ϕ.
+Proof.The proof goes by induction on the c-complexity of ϕ. The cases when ϕis of the form Vl=ror ¬Vl=rfollow directly from the definition of MΘ. The cases for nominals, ∧, ¬, F, and Uare as in [13].
+The only new and interesting cases are when ϕ =[D]ψor ϕ =¬[D]ψ. Assume that σ[D]ψoccurs onΘ. Then by closure under the (D) rule, σT([D]ψ)also occurs on Θ. However, c(T([D]ψ)) <c([D]ψ)by Lemma17and it follows by induction that MΘ, σ|=T([D]ψ). But then, by Lemma15it further follows that MΘ, σ|=[D]ψ. The case ϕ =¬[D]ψis analogous.
+With the truth lemma in place, completeness can now be ensured for the tableau system for LDSN:
+Theorem 6 (Completeness for LDSN). If ϕis valid in LDSN, then there is a tableau proof of ϕ.
+5. Examples of applications
+This section provides a few examples of the kind of modeling and reasoning about changes of distribution of features within social networks which LDSNallows for.
+5.1. Pluralistic ignorance
+Pluralistic ignorance [34]is a phenomenon from social psychology which has been defined in various ways (see in [28,22,31,34,10]). We will stick to the definition from [10]: a collective discrepancy between the agents’ private attitudes and their public behavior, a situation where all the individuals of a group have the same private attitude towards some proposition (say a belief in it), but publicly “display” a conflicting attitude towards it (say a belief in its negation).
+For instance, consider a group of students. After a difficult lecture which none of the students actually understood, it may happen that none of them asks any question even though the teacher explicitly requested them to do so in case they did not understand the material. Even though none of the students actually
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 69
+understood the lecture, each of them believes that everybody else did. In addition to this simple classroom situation, real-life examples of pluralistic ignorance in the social and psychological literature include drinking habits among college students, attitudes towards norms of racial segregation, and many more [30,39,19,35].
+In [16], we have studied pluralistic ignorance from a dynamic perspective and we have discussed how the social network structure constrains the dynamics of its dissolution. Our starting point was to note that such a phenomenon could not be modeled without distinguishing twoproperties of agents, their private belief state, which we call “inner belief” and their publicly observable behavior, which we call “expressed belief”. As such, the phenomenon could not be captured by the “one property” framework for modeling belief change under conformity pressure offered by [29]. At the time, modeling pluralistic ignorance was our main motivation for designing a framework allowing to model the change of severalproperties of agents, and hence for adopting the “multi-property” approach which we continued pursuing in this paper. Our motivation here is much more general than the particular phenomenon of pluralistic ignorance, since we now consider any set of features of agents changing under local influence. However, we briefly recall below how to model the case of pluralistic ignorance, as an example of application of our general framework to a well-known dynamic social phenomenon.
+Let two variables VIand VEcorrespond to the properties of “inner belief” (private mental state) and “expressed belief” (observable behavior), respectively. Each variable takes values from the same set: RI=RE={b, n, u}, where brepresents belief in something (considered as given), nrepresents the belief in its negation and urepresents the lack of belief in it and in its negation (“undecidedness”).
+To model how a situation will evolve, we need to assume some notion of social influence, that is, some dynamic transformation encoding how agents will change their belief states depending on the ones of their neighbors. One possibility, inspired by the (one-property) influence operator assumed in [29], is to consider that an agent is “brave enough” to express her actual private belief (i.e., VE=VI) at the next moment only when she has some “supporting” friend, i.e., some friends expressing what she privately believes or when she has no “conflicting” friends, i.e., no friend expressing a belief in the negation of what she privately believes.
+Moreover, for simplicity, and to reflect the intuition that influence affects, at least in good part, the behavioral/visible/displayed side of agents, we consider that only their behavior is affected by what they observe, not their private belief state. What is important for us is that their behavior (what they display) depends on asymmetrical information: on the one hand, on what they themselves privately believe and, on the other hand, on what their friends/neighbors publicly express.
+Let us define the corresponding dynamic transformation DE=(ΦE, postE):
+ΦE =
+	
+VI = b ∧
+	
+FVE = b ∨ [F]VE = u
+
+
+
+∨ [F]VE = b,
+	
+VI = n ∧
+	
+FVE = n ∨ [F]VE = u
+
+
+
+∨ [F]VE = n,
+VI = u∧ ¬[F]VE = b ∧ ¬[F]VE = n
+
+
+postE
+		
+VI = b ∧
+	
+FVE = b ∨ [F]VE = u
+
+
+
+∨ [F]VE = b
+
+
+(VE) = b
+postE
+		
+VI = n ∧
+	
+FVE = n ∨ [F]VE = u
+
+
+
+∨ [F]VE = n
+
+
+(VE) = n
+postE
+	
+VI = u∧ ¬[F]VE = b ∧ ¬[F]VE = n
+
+
+(VE) = u
+Consider now a situation of pluralistic ignorance, in the sense that everybody privately believes something but expresses a belief in its negation. A model Mis in a state of pluralistic ignorance if it satisfies the following formula:
+PIϕ := U(VI = b ∧ VE = n)
+Now apply the transformation DE. Having another look at the preconditions set ΦE, note that none of them is satisfied at any agent. Therefore, none of the agents will change her behavior. In other words, amodel
+70 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+in a state of pluralistic ignorance is stable. This corresponds to the intuition that pluralistic ignorance is a robust phenomenon: in the classroom example, unless some student does not obey the notion of influence defined by DE, no student will ask any question, and this no matter how long the teacher waits.
+Now assume a model Mslightly different: a unique agent, let it be named i, is expressing his private belief. Then the following is now satisfied in Mand we will say that the model is in a state of “unstable pluralistic ignorance”:
+UPI := @i(VI = b ∧ VE = b) ∧ U
+	
+¬i → (VI = b ∧ VB = n)
+
+
+.
+It is easy to see that this situation is not stable under the transformation DE. For instance, considering the case of agent iitself: M, i [F]VE=nand therefore M, i (VI=n ∧(FVE=n ∨[F]VE=u)) ∨[F]VE=n. Since we know that postE((VI=n ∧(FVE=n ∨[F]VE=u)) ∨[F]VE=n)(VE) =n, agent iwill change his expressed belief state to a state in conflict with his private belief state, as a result of conformity pressure from all agents around him. But what about i’s neighbors? Consider an arbitrary agent jsuch that M, i Fj. Now M, jVI=b ∧FVE=band therefore M, j(VI=b ∧(FVE=b ∨[F]VE=u)) ∨[F]VE=b. Since we know that postE((VI=b ∧(FVE=b ∨[F]VE=u)) ∨[F]VE=b)(VE) =b, agent jwill now have an expressed belief state in agreement with his private state. And similarly for any neighbor of the initiatori. Hence, agent iand his neighbors have switched their expressed belief states after one application of the transformation. After one more step, i’s friends’ friends will express their actual inner state, and then i’s friends’ friends’ friends, and so on. But then, by repeating the transformation ntimes, all agents at distance less or equal to nfrom iwill have changed their state at least once. Will such a cascading effect always reach a stable model? We have shown in [16]that this will depend on the network structure itself: if the network graph contains an odd cycle path (that is, if the graph is not two-colorable), then a (connected, symmetric and irreflexive) model in a state of unstable pluralistic ignorance will always stabilize and it will stabilize in a state where everybody expresses their actual private belief state, so pluralistic ignorance will be entirely “dissolved” or reversed. This reflects the intuition that pluralistic ignorance, in addition to being robust, is also fragile: one agent expressing his actual private belief state might turn everybody else!13
+5.2. Diffusion of microfinance
+The fact that social network structures affect the adoption of new technologies has been well-documented for some time already. A classical example is the diffusion of hybrid seed corn among Iowa farmers [42](–additionally, see the references in [7]). Still, the recent study [7]provides new insight about how social structures affect the spread of microfinance loans in small Indian villages. The authors of this study collected detailed data on various types of social ties and structures in 43 rural villages in Southern India before a microfinance institution entered the villages. Then, based on information from the microfinance institution, they compared the data on the social networks to the actual diffusion of microfinance loans in the villages.
+It is argued in [7]that the diffusion of who is informed about the loaning possibilities is different from the diffusion of who chooses to participate in the microfinance loaning program. In the diffusion of microfinance, the most interesting parameter is who chooses to participate in the microfinance program. However, as shown by [7], this could not be estimated for individuals based on the participation of their neighbors in the social network. Moreover, the people who did not choose to participate in the microfinance program still passed on information about the program and thus, the diffusion of who was informed about the program did depend on whether an individual’s neighbor was already informed (and chose to pass on the information). Hence, the two diffusion processes of information spreading and endorsement can come apart and as such the typical “SI Model” described in our introduction is not sufficient to represent such dynamics.
+13For more details about the dissolution of pluralistic ignorance, a proof of the claim of stabilization, and an upper bound on such stabilization, we refer the reader to [16].
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 71
+The spread of microfinance loans is a good example of why we might need twofeature variables, one representing whether an individual is informed and one representing whether she has chosen to participate in the loaning program. The model presented in [7]is a probabilistic model and as such we cannot completely capture it in our framework. Nevertheless, we can describe some interesting variations. First, let us use two variables VIand VP, where VIwill keep track of who is informed about the microfinance program, and VPwill keep track of who has actually chosen to take part in the program. As value set we will assume that RI=RP={y, n}for “yes” and “no”, with the obvious interpretation that an agent satisfies VI=yif she is informed about the program and that she satisfies VP=nif she is not participating in the program.
+One could imagine that an agent becomes informed about the microfinance program as soon as one of her friends is either informed or has chosen to participate. However, [7]estimated that people participating in the program were much more likely to pass on information about it than non-participants. Still, the non-participants’ passing on of the information could not be neglected either. Thus, an alternative principle could be that an agent becomes informed about the microfinance program if at least one of her friends is participating or all of her friends are already informed. This suggests the following dynamic transformation DI=(ΦI, postI)of the diffusion of information about the program, where
+ΦI =
+
+FVP = y ∨ FVI = y
+
+
+postI
+	
+FVP = y ∨ FVI = y
+
+
+(VI) = y.
+Concerning the diffusion of participation, [7]claims that, in their data at least, there is no endorsement effect and thus whether an agent chooses to participate in the microfinance program does not solely depend on whether her friends have chosen to participate. One could assume that participation depends on other properties of each agent, for instance whether she needs a loan, whether she has potential for using such a loan etc. Let us collect all such reasons into one feature variable VOrepresenting whether an agents is open/responsive to a loan (assuming that RR={y, n}as well). Another precondition for choosing to participate in the micro-loan program is of course that the agent is actually informed about it. Thus, the diffusion of participation might be modeled by a dynamic transformation DP=(ΦP, postP), where
+ΦP = {VI = y ∧ VO = y}
+postP (VI = y ∧ VO = y)(VP) = y.
+With such dynamics we can, for instance, show that if agent jis friend with iand iparticipates in the program, then after one step of the dynamics DI, jwill be informed, in other words:
+	
+@jFi ∧ @iVP = y
+
+
+→ [DI]@jVI = y.
+A tableau proof of this formula is shown in Fig.6.
+Following this, one can show that after an additional step of the dynamics DP, jwill participate in the program as well. One can also prove more complex properties such as if there is a path of length three from ito jwhere all agents on the path (including iand j), are open to participation in the program and if iis initially informed, then after three steps of the dynamics, jis participating in the program.
+According to [7], participants in the microfinance program were seven times more likely to pass on infor-mation about the program than non-participants, while non-participants counted for a third of the passing on of information about the program. This suggests that individuals were informed by non-participants at a much higher rate than they would be if they needed all of their friends to be informed first. It might be natural to assume that an agent gets informed when more than a third of her friends are informed. This kind of preconditions based on thresholds are quite common in the models of network science. Our current logic cannot capture this. However, in the next section, we will briefly discuss extensions of our framework to capture such thresholds preconditions and other interesting traits.
+72 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+1. σ0¬((@jFi ∧ @iVP = y) → [DI]@jVI = y)
+2. σ0@jFi (¬¬) and(∧) on1.
+3. σ0@iVP = y (¬¬) and(∧) on1.
+4. σ0¬[DI]@jVI = y (¬¬) and(∧) on1.
+5. σ0¬@j [DI ]VI = y (¬D) on4.
+6. σ1j (¬@) on5.
+7. σ1¬[DI ]VI = y (¬@) on5.
+8. σ1¬((FVP = y ∨ FVI = y) (¬D) on7.
+∨(¬(FVp = y ∨ FVI = y) ∧ VI = y))
+9. σ1¬(FVP = y ∨ FVI = y) (¬¬) and(∧) on8.
+10. σ1¬(¬(FVP = y ∨ FVI = y) ∧ VI = y) (¬¬) and(∧) on8.
+11. σ1¬FVP = y (¬¬) and(∧) on10.
+12. σ1¬FVI = y (¬¬) and(∧) on10.
+13. σ2j (@) on2.
+14. σ2Fi (@) on2.
+15. σ2  σ3 (¬F) on14.
+16. σ3i (¬F) on14.
+17. σ4i (@) on3.
+18. σ4VP = y (@) on3.
+19. σ3VP = y (Id) on18., 17. and 16.
+20. σ2¬FVP = y (Id) on11., 6. and 13.
+21. σ2F¬VP = y (¬¬) on20.
+22. σ3¬VP = y (F) on21. and 15.
+23. X (close1) on19. and 22.
+Fig.6.Atableauproofof(@jFi∧@iVP=y)→[DI]@jVI=y.
+6. Conclusion and further research
+The main goal of the present paper was to offer a general framework to reason about diffusion phenomena in social networks, or in general, about locally determined dynamics of features distribution in social network structures. We have given a complete axiomatization and a terminating tableau system for this logic. Let us conclude by quickly describing the relation of this work to other work and possible extensions of the framework to contribute building the bridge between social network analysis and logic.
+6.1. Related work
+As mentioned in the introduction, our work is largely inspired by the two-dimensional hybrid setting designed by Seligman et al. in [44,49,29]. In line with this work, we use hybrid logic tools to describe the network structure explicitly within the logic and the “friendship” modality Fto quantify over network-neighbors. However, instead of a two-dimensional framework, we have proposed a less complex (but of course less expressive) logic, since we do not include the possible worlds structure underlying the knowledge or belief states of the agents. Nevertheless, we can model belief change exactly in the way discussed by Seligman et al. in [29]within our simpler one-dimensional logic, since in [29]belief is informally captured by the satisfaction of one out of three mutually exclusive atomic propositions: an agent either believes that p, or believes that¬p, or neither believes that pnor that ¬p. Thus, the account of belief change given by[29]corresponds to a “one property, three values, one (repeated) specific dynamic transformation” case of our framework. Our work generalizes this idea of value-change to many properties, many values, and many possible ways of locally defining the values-change. In this sense, our setting can be seen both as a generalization and as a simplification of the framework of [29].
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 73
+Note that another simplification of the very same two-dimensional hybrid framework of the seminal [44]has been proposed by [41]already. However, while [41]keeps the multi-agent possible worlds epistemic structure and lets go of the social network dimension, considering that this dimension can be captured by atomic propositions, we make the very opposite design choice here: we let go of the epistemically possible states dimension and keep only the hybrid social network dimension, thus showing that the way belief or knowledge was treated by [44,29]can be formally encoded by some atomic propositions. By doing this, we gain in generality: LDSNcan represent any such change of repartition of features over a structured group of agents, not exclusively a change of knowledge, belief, or preferences. Of course, this simplification has a cost: we lose the possibility of fully combining epistemic structures and network structures in a dynamic logic. However, such an account of a properly two-dimensional hybrid dynamic doxastic logic has also been proposed both in [43]and in [15]. While [43]models channel-based communication, [15]investigates how agents in a social network structure have to communicate in order to merge their beliefs, in the way defined by [5]for unstructured groups of agents.
+While our work is motivated mainly by diffusion phenomena from social network sciences, some conceptu-ally relevant work was also motivated by communication within structured groups of agents, using different tools: Dynamic Epistemic Logic events restricted to communication channels [40], information via interac-tion structures [36,1], communication channels in Interpreted Systems [38], and communication channels in a combination of Interpreted Systems and Dynamic Epistemic Logic [48].
+6.2. A simple extension to numerical threshold modalities
+In this paper, we have illustrated how a simple modal logic can be used to reason about a large class of dynamic processes. While our logic has limitations, there are several possible extensions that can make it applicable to larger classes of models from social networks analysis. In this subsection, we briefly sketch how to extend our logic with “numerical threshold modalities”. The next subsection briefly discusses other possible extensions which we leave for future research.
+In [44,29,49]the changes considered depend exclusively on whether “all” or “some” of an agent’s neighbors believe/prefer/know something. Thus, changes can be modeled based on the thresholds “at least one” or “all” of an agent’s friends satisfying something. Similarly, in what precedes, we have restricted our threshold dynamics to those which are definable using our language LDSN. However, one can argue that many diffusion phenomena involve numerical thresholds. Consider an example where agents only adopt a new technology if at least 5of their friends/network-neighbors have adopted it already. To capture this idea, we add numerical threshold modalities14≥nFfor any n ∈N, with the interpretation “at least nof my network-neighbors...”. Formally, the semantics is given by:
+M, a |= ≥nFϕ iff
+
+{b ∈ A | b 
+ a and M, b |= ϕ}
+
+≥ n,
+where |B|denotes the cardinality of the set B.
+Axiomatizing this extension of our logic turns out to be surprisingly straightforward due to our use of hybrid logic. We simply add the following modified versions of the Bridge axiom and the Paste rule shown in Fig.7. With these, straightforward extensions of the Lindenbaum Lemma and the Truth Lemma, used in the completeness proof, yield completeness of our static logic LSNextended with the numerical threshold modalities. For our dynamic logic LDSNadding the numerical threshold modalities are now straightforward as well since the following reduction axiom is easily seen to be valid:
+[D]≥ nFϕ ↔ ≥ nF[D]ϕ.
+14What we call “numerical threshold modalities” here are known as “graded modalities” in the modal logic literature and date back to Kit Fine’s paper [20]. They are also known as “qualified number restrictions” in the Description Logic literature [3].
+74 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+Axiom:(ns=1(@iFjs∧@jsϕ)∧1≤s<t≤n@js¬jt)→@i≥nFϕ1n-BridgeRule:From(ns=1(@iFjs∧@jsϕ)∧1≤s<t≤n@js¬jt)→ψ,wherei
+=jsandjsdoesnotoccurinϕorψ(foralls),infer@i≥nFϕ→ψ1n-Paste
+1Here j1, ..., jndenote distinct nominals.
+Fig.7.Theadditionalaxiomsandrulesforthemodalities≥nF.
+We leave the case of a sound, complete, and terminating tableau system for future research, but postulate that in similar manners, it is easily obtainable from our existing tableau system for LDSN. Alternatively, a sound, complete, and terminating tableau system for graded hybrid logic with the global modality is given in [27].
+6.3. Future research
+In addition to the numerical threshold modalities just discussed, one can also consider “proportional threshold modalities”. For instance, in the microfinance example of the previous section, it might be more natural to specify that an agent gets informed if one third of her friends are informed. Another example is the dynamics induced by coordination (or anti-coordination) games played in social networks where the threshold to consider will depend on the payoffs involved in the corresponding game [18, Ch. 19].
+Formally, we could also add proportional modalities of the form ≥pqFfor p, q∈Nwith p ≤q, with the following semantics:
+M, a |=
+
+≥p
+q
+F
+
+ϕ iff
+|{b ∈ A | b 
+ a and M, b |= ϕ}|
+|{b ∈ A | b 
+ a}|
+≥ p
+q
+.
+In addition to the already mentioned example of microfinance, the extended logic could be used to reason about several standard network analysis issues. For instance, the relationships between the density of clusters of a network structure and the possibility of a complete diffusion or “cascades” under a given threshold (see e.g. Chapter 19 of [18]for a presentation of a theorem without the use of logic and [17]for the same result using logical tools considerably different from our logic). In contrast to the numerical threshold modalities previously discussed, adding the proportional threshold modalities ≥pqFto our static logic LSNrequires more work with respect to the axiomatization and tableau system. We simply cannot use the same trick with the Bridge axiom and the Paste rule. Moreover, the given semantics of ≥pqFmight not be the obvious choice in networks where some agents have infinitely many friends. However, for the case of pq=12a nice solution can be found in [37]. Note that, with respect to the dynamic extension (in the finite case) we still have a straightforward reductions axiom in form of the following validity:
+[D]
+
+≥p
+q
+F
+
+ϕ ↔
+
+≥p
+q
+F
+
+[D]ϕ.
+Another possible extension of our logic, in line with [49], is to add the transitive closure operator F∗of the modality F, with the following semantics:
+M, a |= F
+∗
+ϕ iff forall b ∈ A; a 
+∗
+b implies M, b |= ϕ,
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 75
+where 
+∗is the transitive closure of the relation 
+.15This “community modality” quantifies over what [49]names an agent’s “community”, that is, the agent’s friends, the agent’s friends’ friends, the agent’s friends’ friends’ friends, etc. Such a modality, as mentioned earlier in Section2, allow us to express that a network is strongly connected [8,9,21]. We have left out this modality in our current logic because it is not relevant to the main ideas we wish to convey. Moreover, it would complicate the axiomatization of Section3and the tableau system of Section4considerably.
+Occasionally, what is of interest is the limit behavior of diffusion processes within social networks. To capture this, a second “transitive closure” modality that we could add to our framework is the transitive closure of the dynamic transformation D, with the following semantics:
+M, a |= D∗ϕ iff thereisa k ∈ N0 suchthat MkD
+, a |= ϕ.
+In Section2, we discussed how to describe stability, but our language as such cannot capture stabilization. On the other hand, with the D∗modality we can easily express that a network model Mstabilizes under the dynamic transformation Dby the following formula
+D∗ϕstable(D).
+However, sometimes, limiting behavior can be reduced to other properties of the network structures. For instance, [44]gives a characterization of stable and stabilizing models for the particular transformation under consideration, while [16]reduces stabilization of some type of network models to the existence of an odd cycle in the underlying network structure.16Again, we have chosen not to include D∗in our logic as it is not essential to the main ideas of this paper. Moreover, adding D∗is again likely to complicate the axiomatization and the tableau system of our logic. On the one hand, a similar transitive closure operator of Public Announcement Logic leads to an undecidable logic [32]. On the other hand, it actually turns out that the transitive closure operator of the substitution modality in Dynamic Logic of Propositional Assignments can be completely eliminated [4]. Thus, the matter remains an open problem, which we leave for future research.
+Finally, another common class of models in network science relies heavily on probabilistic or undetermin-istic change, i.e., features changing in a particular way with a given probability. Recall the “SI” and “SIR” models of epidemic behavior in social networks from the introduction. Such models may be more realistic when they consider the probabilitythat an agent gets infected given the health states of his neighbors. Hence, a desire could be to enrich our logic with probabilistic tools, for instance dynamic probabilistic modalities. However, this will require substantial changes to our logic and we leave it as future work to be done by us or others.
+Acknowledgements
+We would like to thank Johan van Benthem, Fenrong Liu and Sonja Smets for suggestions and comments during the elaboration of this paper. We are also grateful to the anonymous reviewers of LORI-IV for their precious feedback on [16], on which the present paper partially builds. Moreover, we would like to thank the two reviewers of this journal version whose comments help shape the final paper. The research of Zoé Christoff leading to these results has received funding from the European Research Councilunder the Eu-ropean Community’s Seventh Framework Programme (FP7/2007-2013)/ERC Grant agreement no. 283963.
+15Such transitive closure modalities are also fairly standard in Propositional Dynamic Logic (PDL) [25].
+16Talking about limiting behavior of social network dynamics using transitive closure modalities is also done in [24]for a particular model of opinion dynamics in social networks. However, the framework of [24]differs considerably from the present framework as it is based on a Fuzzy Logic.
+76 Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77
+Jens Ulrik Hansen is sponsored by the Swedish Research Council (VR) through the project “Collective Competence in Deliberative Groups: On the Epistemological Foundation of Democracy”.
+References
+[1]K.R. Apt, A. Witzel, J.A. Zvesper, Common knowledge in interaction structures, in: Proceedings of the 12th Conference on Theoretical Aspects of Rationality and Knowledge, TARK ’09, New York, NY, USA, ACM, 2009, pp.4–13.
+[2]C. Areces, B. ten Cate, Hybrid logics, in: P. Blackburn, J. van Benthem, F. Wolter (Eds.), Handbook of Modal Logic, Elsevier, Amsterdam, 2007, pp.821–868.
+[3]F. Baader, D. Calvanese, D.L. McGuinness, D. Nardi, P.F. Patel-Schneider, The Description Logic Handbook – Theory, Implementation and Applications, second edn., Cambridge University Press, UK, 2007.
+[4]P. Balbiani, N. Herzig Troquard, Dynamic logic of propositional assignments: a well-behaved variant of PDL, in: Proceed-ings of the 2013 28th Annual ACM/IEEE Symposium on Logic in Computer Science. LICS ’13, IEEE Computer Society, Washington, DC, USA, 2013, pp.143–152.
+[5]A. Baltag, S. Smets, Protocols for belief merge: Reaching agreement via communication, Log. J. IGPL 21(3) (2013) 468–487.
+[6]A. Baltag, L.S. Moss, S. Solecki, The logic of public announcements, common knowledge and private suspicious, Technical report SEN-R9922, CWI, Amsterdam, 1999.
+[7]A. Banerjee, A.G. Chandrasekhar, E. Duflo, M.O. Jackson, The diffusion of microfinance, Science 341(6144) (2013).
+[8]M.R.F. Benevides, L.M. Schechter, Modal expressiveness of graph properties, Electron. Notes Theor. Comput. Sci. 205 (April 2008) 31–47.
+[9]M.R.F. Benevides, L.M. Schechter, Using modal logics to express and check global graph properties, Log. J. IGPL 17(5) (2009) 559–587.
+[10]J.C. Bjerring, J.U. Hansen, N.J.L.L. Pedersen, On the rationality of pluralistic ignorance, Synthese 191 (2014) 2445–2470.
+[11]P. Blackburn, B. ten Cate, Pure extensions, proof rules, and hybrid axiomatics, Stud. Log. 84(2) (2006) 277–322.
+[12]P. Blackburn, M. de Rijke, Y. Venema, Modal Logic, Cambridge Tracts in Theoretical Computer Science, vol.53, Cam-bridge University Press, United Kingdom, 2001.
+[13]T. Bolander, P. Blackburn, Termination for hybrid tableaus, J. Log. Comput. 17(3) (2007) 517–554.
+[14]T. Bolander, P. Blackburn, Terminating tableau calculi for hybrid logics extending K, in: Proceedings of the 5th Workshop on Methods for Modalities, M4M-5 2007, in: Electron. Notes Theor. Comput. Sci., vol.231, 2009, pp.21–39.
+[15]Z. Christoff, A logic for social influence through communication, in: E. Lorini (Ed.), Proceedings of Eleventh European Workshop on Multi-Agent Systems, EUMAS 2013, in: CEUR, vol.1113, 2013, pp.31–39.
+[16]Z. Christoff, J.U. Hansen, A two-tiered formalization of social influence, in: D. Grossi, O. Roy, H. Huang (Eds.), Logic, Ra-tionality, and Interaction, in: Lecture Notes in Computer Science, vol.8196, Springer, Berlin/Heidelberg, 2013, pp.68–81.
+[17]Z. Christoff, R. Rendsvig, Dynamic logics for threshold models and their epistemic extension, in: Epistemic Logic for Individual, Social, and Interactive Epistemology (ELISIEM) Workshop, 2014 (extended version in preparation).
+[18]D. Easley, J. Kleinberg, Networks, Crowds, and Markets: Reasoning About a Highly Connected World, Cambridge Uni-versity Press, New York, USA, 2010.
+[19]J.M. Fields, H. Schuman, Public beliefs about the beliefs of the public, Public Opin. Q. 40(4) (1976) 427–448.
+[20]K. Fine, In so many possible worlds, Notre Dame J. Form. Log. 13(4) (October 1972) 516–520.
+[21]J. Gate, I.A. Stewart, The expressibility of fragments of hybrid graph logic on finite digraphs, J. Appl. Log. 11(3) (2013) 272–288.
+[22]J.R.B. Halbesleben, M.R. Buckley, Pluralistic ignorance: historical development and organizational applications, Manag. Decis. 42(1) (2004) 126–138.
+[23]J.U. Hansen, Terminating tableaux for dynamic epistemic logics, in: Proceedings of the 6th Workshop on Methods for Modalities, M4M-6 2009, in: Electron. Notes Theor. Comput. Sci., vol.262, 2010, pp.141–156.
+[24]J.U. Hansen, Reasoning about opinion dynamics in social networks, in: Proceedings of the Eleventh Conference on Logic and the Foundations of Game and Decision Theory, LOFT XI, Bergen, Norway, July 2014, pp.27–30.
+[25]D. Harel, D. Kozen, J. Tiuryn, Dynamic Logic, The MIT Press, Cambridge, 2000.
+[26]M.O. Jackson, Social and Economic Networks, Princeton University Press, 2010.
+[27]M. Kaminski, S. Schneider, G. Smolka, Terminating tableaux for graded hybrid logic with global modalities and role hierarchies, in: M. Giese, A. Waaler (Eds.), Automated Reasoning with Analytic Tableaux and Related Methods, in: Lecture Notes in Computer Science, vol.5607, Springer, Berlin/Heidelberg, 2009, pp.235–249.
+[28]D. Krech, R.S. Crutchfield, Theories and Problems of Social Psychology, McGraw-Hill, New York, 1948.
+[29]F. Liu, J. Seligman, P. Girard, Logical dynamics of belief change in the community, Synthese 191(11) (2014) 2403–2431.
+[30]D.T. Miller, C. McFarland, Pluralistic ignorance; when similarity is interpreted as dissimilarity, J. Pers. Soc. Psychol. 53 (1987) 298–305.
+[31]D.T. Miller, C. McFarland, When social comparison goes awry: the case of pluralistic ignorance, in: J. Suls, T. Wills (Eds.), Social Comparison: Contemporary Theory and Research, Erlbaum, Hillsdale, NJ, 1991, pp.287–313.
+[32]J.S. Miller, L.S. Moss, The undecidability of iterated modal relativization, Stud. Log. 79(3) (2005) 373–407.
+[33]M.E.J. Newman, Networks: An Introduction, Oxford University Press, 2010.
+[34]H.J. O’Gorman, The discovery of pluralistic ignorance: an ironic lesson, J. Hist. Behav. Sci. 22 (October 1986) 333–347.
+[35]H.J. O’Gorman, S.L. Garry, Pluralistic ignorance – a replication and extension, Public Opin. Q. 40(4) (1976) 449–458.
+[36]E. Pacuit, R. Parikh, Reasoning about communication graphs, in: J. van Benthem, D. Gabbay, B. Löwe (Eds.), Interactive Logic: Selected Papers from the 7th Augustus de Morgan Workshop. Texts in Logic and Games, Amsterdam University Press, 2008, pp.135–157.
+Z. Christoff,J.U.Hansen/JournalofAppliedLogic13(2015)48–77 77
+[37]E. Pacuit, S. Salame, Majority logic, in: D. Dubois, C. Welty, M.A. Williams (Eds.), Principles of Knowledge Representation and Reasoning: Proceedings of the Ninth International Conference, KR2004, AAAI Press, 2004, pp.598–605.
+[38]R. Parikh, R. Ramanujam, A knowledge based semantics of messages, J. Log. Lang. Inf. 12(4) (2003) 453–467.
+[39]D.A. Prentice, D.T. Miller, Pluralistic ignorance and alcohol use on campus: some consequences of misperceiving the social norm, J. Pers. Soc. Psychol. 64(2) (1993) 243–256.
+[40]F. Roelofsen, Exploring logical perspectives on distributed information and its dynamics, Master’s thesis, University of Amsterdam, 2005.
+[41]J. Ruan, M. Thielscher, A logic for knowledge flow in social networks, in: D. Wang, M. Reynolds (Eds.), AI 2011: Advances in Artificial Intelligence, in: Lecture Notes in Computer Science, vol.7106, Springer, Berlin/Heidelberg, 2011, pp.511–520.
+[42]B. Ryan, N.C. Gross, The diffusion of hybrid seed corn in two Iowa communities, Rural Sociol. 8(1) (1943) 15–24.
+[43]K. Sano, S. Tojo, Dynamic epistemic logic for channel-based agent communication, in: K. Lodaya (Ed.), Logic and Its Applications, in: Lecture Notes in Computer Science, vol.7750, Springer, Berlin/Heidelberg, 2013, pp.109–120.
+[44]J. Seligman, F. Liu, P. Girard, Logic in the community, in: M. Banerjee, A. Seth (Eds.), Logic and Its Applications, in: Lecture Notes in Computer Science, vol.6521, Springer, Berlin/Heidelberg, 2011, pp.178–188.
+[45]J. van Benthem, Logical Dynamics of Information and Interaction, Cambridge University Press, The Netherlands, 2011.
+[46]H. van Ditmarsch, W. van der Hoek, B. Kooi, Dynamic Epistemic Logic, Syntese Library, vol.337, Springer, The Nether-lands, 2008.
+[47]Y. Wang, Q. Cao, On axiomatizations of public announcement logic, Synthese 190(1) (2013) 103–134.
+[48]Y. Wang, F. Sietsma, J. van Eijck, Logic of information flow on communication channels, in: D. Grossi, L. Kurzen, F.R. Velzques-Queseda (Eds.), Logic and Interactive Rationality, Yearbook 2009, ILLC, Amsterdam, 2010.
+[49]Zhen L., J. Seligman, A logical model of the dynamics of peer pressure, Electron. Notes Theor. Comput. Sci. 278(0) (2011) 275–288.
