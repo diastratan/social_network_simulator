@@ -5,10 +5,14 @@
     --primary-color: #007bff;
     --secondary-color: #6c757d;
     --accent-color: #28a745;
-    
+
     --color-unaware: #cccccc;
     --color-aware: #ffc107;
     --color-adopted: #28a745;
+
+    --color-red: #ff4d4d;
+    --color-blue: #4d79ff;
+    --color-neutral: #cccccc;
 }
 
 body {
@@ -30,7 +34,7 @@ body {
     width: 300px;
     background-color: var(--sidebar-bg);
     padding: 20px;
-    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
     display: flex;
     flex-direction: column;
     overflow-y: auto;
@@ -137,9 +141,29 @@ button:hover {
     margin-right: 8px;
 }
 
-.dot.unaware { background-color: var(--color-unaware); }
-.dot.aware { background-color: var(--color-aware); }
-.dot.adopted { background-color: var(--color-adopted); }
+.dot.unaware {
+    background-color: var(--color-unaware);
+}
+
+.dot.aware {
+    background-color: var(--color-aware);
+}
+
+.dot.adopted {
+    background-color: var(--color-adopted);
+}
+
+.dot.red {
+    background-color: var(--color-red);
+}
+
+.dot.blue {
+    background-color: var(--color-blue);
+}
+
+.dot.neutral {
+    background-color: var(--color-neutral);
+}
 
 #network {
     width: 100%;
@@ -150,10 +174,10 @@ button:hover {
     position: absolute;
     bottom: 20px;
     right: 20px;
-    background: rgba(255,255,255,0.9);
+    background: rgba(255, 255, 255, 0.9);
     padding: 10px;
     border-radius: 4px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
 .legend-item {

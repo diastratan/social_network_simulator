@@ -1,23 +1,50 @@
 // DOM Elements
+const simModeSelect = document.getElementById('sim-mode');
 const numNodesInput = document.getElementById('num-nodes');
+
+// Awareness Inputs
 const minNeighborsInput = document.getElementById('min-neighbors');
 const maxNeighborsInput = document.getElementById('max-neighbors');
 const initialSeedsInput = document.getElementById('initial-seeds');
 const awarenessThresholdInput = document.getElementById('awareness-threshold');
 const adoptionThresholdInput = document.getElementById('adoption-threshold');
 
+// Echo Chamber Inputs
+const numCommunitiesInput = document.getElementById('num-communities');
+const pIntraInput = document.getElementById('p-intra');
+const pInterInput = document.getElementById('p-inter');
+const influenceThresholdInput = document.getElementById('influence-threshold');
+
+// Value Labels
 const valNumNodes = document.getElementById('val-num-nodes');
 const valInitialSeeds = document.getElementById('val-initial-seeds');
 const valAwarenessThreshold = document.getElementById('val-awareness-threshold');
 const valAdoptionThreshold = document.getElementById('val-adoption-threshold');
+const valNumCommunities = document.getElementById('val-num-communities');
+const valPIntra = document.getElementById('val-p-intra');
+const valPInter = document.getElementById('val-p-inter');
+const valInfluenceThreshold = document.getElementById('val-influence-threshold');
 
+// Containers
+const controlsAwareness = document.getElementById('controls-awareness');
+const controlsEchoChamber = document.getElementById('controls-echo-chamber');
+const statsAwareness = document.getElementById('stats-awareness');
+const statsEchoChamber = document.getElementById('stats-echo-chamber');
+const legendAwareness = document.getElementById('legend-awareness');
+const legendEchoChamber = document.getElementById('legend-echo-chamber');
+
+// Buttons
 const btnInit = document.getElementById('btn-init');
 const btnStep = document.getElementById('btn-step');
 const btnPlay = document.getElementById('btn-play');
 
+// Stats
 const statUnaware = document.getElementById('stat-unaware');
 const statAware = document.getElementById('stat-aware');
 const statAdopted = document.getElementById('stat-adopted');
+const statRed = document.getElementById('stat-red');
+const statBlue = document.getElementById('stat-blue');
+const statNeutral = document.getElementById('stat-neutral');
 const statStep = document.getElementById('stat-step');
 
 // State
@@ -29,14 +56,45 @@ let playInterval = null;
 // Update UI values
 function updateLabels() {
     valNumNodes.textContent = numNodesInput.value;
+
+    // Awareness
     valInitialSeeds.textContent = initialSeedsInput.value;
     valAwarenessThreshold.textContent = awarenessThresholdInput.value;
     valAdoptionThreshold.textContent = adoptionThresholdInput.value;
+
+    // Echo Chamber
+    valNumCommunities.textContent = numCommunitiesInput.value;
+    valPIntra.textContent = pIntraInput.value;
+    valPInter.textContent = pInterInput.value;
+    valInfluenceThreshold.textContent = influenceThresholdInput.value;
 }
 
-[numNodesInput, initialSeedsInput, awarenessThresholdInput, adoptionThresholdInput].forEach(input => {
-    input.addEventListener('input', updateLabels);
-});
+[numNodesInput, initialSeedsInput, awarenessThresholdInput, adoptionThresholdInput,
+    numCommunitiesInput, pIntraInput, pInterInput, influenceThresholdInput].forEach(input => {
+        input.addEventListener('input', updateLabels);
+    });
+
+// Mode Switching
+function toggleMode() {
+    const mode = simModeSelect.value;
+    if (mode === 'awareness') {
+        controlsAwareness.style.display = 'block';
+        controlsEchoChamber.style.display = 'none';
+        statsAwareness.style.display = 'block';
+        statsEchoChamber.style.display = 'none';
+        legendAwareness.style.display = 'block';
+        legendEchoChamber.style.display = 'none';
+    } else {
+        controlsAwareness.style.display = 'none';
+        controlsEchoChamber.style.display = 'block';
+        statsAwareness.style.display = 'none';
+        statsEchoChamber.style.display = 'block';
+        legendAwareness.style.display = 'none';
+        legendEchoChamber.style.display = 'block';
+    }
+}
+
+simModeSelect.addEventListener('change', toggleMode);
 
 // Initialize Network
 function initNetwork(data) {
@@ -45,9 +103,9 @@ function initNetwork(data) {
     // Transform data for Vis.js
     const nodes = data.nodes.map(n => ({
         id: n.id,
-        label: '', // No label to keep it clean, or n.id.toString()
+        label: '',
         color: getColor(n.state),
-        size: n.state === 'adopted' ? 15 : 10
+        size: (n.state === 'adopted' || n.state === 'red' || n.state === 'blue') ? 15 : 10
     }));
 
     const edges = data.edges.map(e => ({
@@ -94,15 +152,25 @@ function getColor(state) {
         case 'unaware': return '#cccccc';
         case 'aware': return '#ffc107';
         case 'adopted': return '#28a745';
+        case 'red': return '#ff4d4d';
+        case 'blue': return '#4d79ff';
+        case 'neutral': return '#cccccc';
         default: return '#cccccc';
     }
 }
 
 function updateStats(data) {
-    statUnaware.textContent = data.stats.unaware;
-    statAware.textContent = data.stats.aware;
-    statAdopted.textContent = data.stats.adopted;
     statStep.textContent = data.step;
+
+    if (data.stats.unaware !== undefined) {
+        statUnaware.textContent = data.stats.unaware;
+        statAware.textContent = data.stats.aware;
+        statAdopted.textContent = data.stats.adopted;
+    } else if (data.stats.red !== undefined) {
+        statRed.textContent = data.stats.red;
+        statBlue.textContent = data.stats.blue;
+        statNeutral.textContent = data.stats.neutral;
+    }
 }
 
 function updateGraph(data) {
@@ -110,7 +178,7 @@ function updateGraph(data) {
     const updates = data.nodes.map(n => ({
         id: n.id,
         color: getColor(n.state),
-        size: n.state === 'adopted' ? 15 : 10
+        size: (n.state === 'adopted' || n.state === 'red' || n.state === 'blue') ? 15 : 10
     }));
     networkData.nodes.update(updates);
     updateStats(data);
@@ -118,14 +186,24 @@ function updateGraph(data) {
 
 // API Calls
 async function initSimulation() {
-    const params = {
-        num_nodes: parseInt(numNodesInput.value),
-        min_neighbors: parseInt(minNeighborsInput.value),
-        max_neighbors: parseInt(maxNeighborsInput.value),
-        awareness_threshold: parseInt(awarenessThresholdInput.value),
-        adoption_threshold: parseInt(adoptionThresholdInput.value),
-        initial_seeds: parseInt(initialSeedsInput.value)
+    const mode = simModeSelect.value;
+    let params = {
+        mode: mode,
+        num_nodes: parseInt(numNodesInput.value)
     };
+
+    if (mode === 'awareness') {
+        params.min_neighbors = parseInt(minNeighborsInput.value);
+        params.max_neighbors = parseInt(maxNeighborsInput.value);
+        params.awareness_threshold = parseInt(awarenessThresholdInput.value);
+        params.adoption_threshold = parseInt(adoptionThresholdInput.value);
+        params.initial_seeds = parseInt(initialSeedsInput.value);
+    } else {
+        params.num_communities = parseInt(numCommunitiesInput.value);
+        params.p_intra = parseFloat(pIntraInput.value);
+        params.p_inter = parseFloat(pInterInput.value);
+        params.influence_threshold = parseInt(influenceThresholdInput.value);
+    }
 
     try {
         const response = await fetch('/api/init', {
@@ -146,8 +224,6 @@ async function stepSimulation() {
         const response = await fetch('/api/step', { method: 'POST' });
         const data = await response.json();
         updateGraph(data);
-
-        // Stop if no changes? (Optional optimization)
     } catch (error) {
         console.error('Error stepping:', error);
     }
@@ -179,5 +255,4 @@ function stopPlay() {
 
 // Initial load
 updateLabels();
-// Don't auto-init to let user choose settings first, or maybe init with defaults?
-// initSimulation(); 
+toggleMode();

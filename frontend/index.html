@@ -1,48 +1,88 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Awareness vs Adoption Simulator</title>
+    <title>Social Network Simulator</title>
     <link rel="stylesheet" href="style.css">
     <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
 </head>
+
 <body>
     <div class="container">
         <div class="sidebar">
             <h1>Social Network Simulator</h1>
-            <p class="subtitle">Knowing isn't the same as adopting</p>
-            
+            <p class="subtitle">Simulation & Analysis</p>
+
             <div class="controls">
+                <div class="control-group">
+                    <label for="sim-mode">Simulation Mode</label>
+                    <select id="sim-mode">
+                        <option value="awareness">Awareness vs Adoption</option>
+                        <option value="echo_chamber">Echo Chamber (H1)</option>
+                    </select>
+                </div>
+
                 <div class="control-group">
                     <label for="num-nodes">Number of Nodes: <span id="val-num-nodes">50</span></label>
                     <input type="range" id="num-nodes" min="10" max="200" value="50">
                 </div>
 
-                <div class="control-group">
-                    <label>Neighbors Range</label>
-                    <div class="range-inputs">
-                        <input type="number" id="min-neighbors" value="2" min="1" max="10">
-                        <span>to</span>
-                        <input type="number" id="max-neighbors" value="5" min="1" max="20">
+                <!-- Awareness Controls -->
+                <div id="controls-awareness">
+                    <div class="control-group">
+                        <label>Neighbors Range</label>
+                        <div class="range-inputs">
+                            <input type="number" id="min-neighbors" value="2" min="1" max="10">
+                            <span>to</span>
+                            <input type="number" id="max-neighbors" value="5" min="1" max="20">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="initial-seeds">Initial Seeds (Adopted): <span
+                                id="val-initial-seeds">1</span></label>
+                        <input type="range" id="initial-seeds" min="1" max="20" value="1">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="awareness-threshold">Awareness Threshold: <span
+                                id="val-awareness-threshold">0</span></label>
+                        <p class="help-text">Neighbors needed to become Aware (0 = Global Broadcast)</p>
+                        <input type="range" id="awareness-threshold" min="0" max="10" value="0">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="adoption-threshold">Adoption Threshold: <span
+                                id="val-adoption-threshold">2</span></label>
+                        <p class="help-text">Neighbors needed to Adopt</p>
+                        <input type="range" id="adoption-threshold" min="1" max="10" value="2">
                     </div>
                 </div>
 
-                <div class="control-group">
-                    <label for="initial-seeds">Initial Seeds (Adopted): <span id="val-initial-seeds">1</span></label>
-                    <input type="range" id="initial-seeds" min="1" max="20" value="1">
-                </div>
+                <!-- Echo Chamber Controls -->
+                <div id="controls-echo-chamber" style="display: none;">
+                    <div class="control-group">
+                        <label for="num-communities">Communities: <span id="val-num-communities">2</span></label>
+                        <input type="range" id="num-communities" min="2" max="5" value="2">
+                    </div>
 
-                <div class="control-group">
-                    <label for="awareness-threshold">Awareness Threshold: <span id="val-awareness-threshold">0</span></label>
-                    <p class="help-text">Neighbors needed to become Aware (0 = Global Broadcast)</p>
-                    <input type="range" id="awareness-threshold" min="0" max="10" value="0">
-                </div>
+                    <div class="control-group">
+                        <label for="p-intra">P Intra (Clustering): <span id="val-p-intra">0.3</span></label>
+                        <input type="range" id="p-intra" min="0.1" max="1.0" step="0.05" value="0.3">
+                    </div>
 
-                <div class="control-group">
-                    <label for="adoption-threshold">Adoption Threshold: <span id="val-adoption-threshold">2</span></label>
-                    <p class="help-text">Neighbors needed to Adopt</p>
-                    <input type="range" id="adoption-threshold" min="1" max="10" value="2">
+                    <div class="control-group">
+                        <label for="p-inter">P Inter (Bridges): <span id="val-p-inter">0.01</span></label>
+                        <input type="range" id="p-inter" min="0.0" max="0.5" step="0.01" value="0.01">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="influence-threshold">Influence Threshold: <span
+                                id="val-influence-threshold">2</span></label>
+                        <input type="range" id="influence-threshold" min="1" max="10" value="2">
+                    </div>
                 </div>
 
                 <div class="buttons">
@@ -54,14 +94,27 @@
 
             <div class="stats">
                 <h3>Statistics</h3>
-                <div class="stat-item">
-                    <span class="dot unaware"></span> Unaware: <span id="stat-unaware">0</span>
+                <div id="stats-awareness">
+                    <div class="stat-item">
+                        <span class="dot unaware"></span> Unaware: <span id="stat-unaware">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="dot aware"></span> Aware: <span id="stat-aware">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="dot adopted"></span> Adopted: <span id="stat-adopted">0</span>
+                    </div>
                 </div>
-                <div class="stat-item">
-                    <span class="dot aware"></span> Aware: <span id="stat-aware">0</span>
-                </div>
-                <div class="stat-item">
-                    <span class="dot adopted"></span> Adopted: <span id="stat-adopted">0</span>
+                <div id="stats-echo-chamber" style="display: none;">
+                    <div class="stat-item">
+                        <span class="dot red"></span> Red: <span id="stat-red">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="dot blue"></span> Blue: <span id="stat-blue">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="dot neutral"></span> Neutral: <span id="stat-neutral">0</span>
+                    </div>
                 </div>
                 <div class="stat-item">
                     Step: <span id="stat-step">0</span>
@@ -70,13 +123,19 @@
         </div>
         <div class="main-view">
             <div id="network"></div>
-            <div class="legend">
+            <div class="legend" id="legend-awareness">
                 <div class="legend-item"><span class="dot unaware"></span> Unaware</div>
                 <div class="legend-item"><span class="dot aware"></span> Aware</div>
                 <div class="legend-item"><span class="dot adopted"></span> Adopted</div>
+            </div>
+            <div class="legend" id="legend-echo-chamber" style="display: none;">
+                <div class="legend-item"><span class="dot red"></span> Red</div>
+                <div class="legend-item"><span class="dot blue"></span> Blue</div>
+                <div class="legend-item"><span class="dot neutral"></span> Neutral</div>
             </div>
         </div>
     </div>
     <script src="script.js"></script>
 </body>
+
 </html>
